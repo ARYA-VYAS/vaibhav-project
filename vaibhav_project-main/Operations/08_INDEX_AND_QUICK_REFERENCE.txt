@@ -1,0 +1,532 @@
+================================================================================
+OPERATIONS FOLDER - INDEX & QUICK REFERENCE
+================================================================================
+Travel Agency Project Documentation
+Created: January 3, 2026
+Location: vaibhav_project/Operations/
+
+================================================================================
+DOCUMENT INDEX
+================================================================================
+
+This folder contains comprehensive documentation of the Travel Agency project,
+detailing every aspect of how the project was built, the technologies used,
+and the methods implemented.
+
+01_PROJECT_OVERVIEW.txt
+─────────────────────────────────────────────────────────
+  ► Project description and high-level architecture
+  ► Technology stack overview
+  ► Key features and application flow
+  ► Data models and project structure
+  ► Development environment setup
+  ► Current status and future improvements needed
+  
+  Use this document to:
+  - Understand what the project does
+  - See the complete tech stack
+  - Learn about the project structure
+  - Identify areas for improvement
+
+02_BACKEND_DOCUMENTATION.txt
+─────────────────────────────────────────────────────────
+  ► Complete Flask backend documentation
+  ► All dependencies and their purposes
+  ► Detailed API endpoint reference
+  ► Data storage structure
+  ► Security considerations and warnings
+  ► Backend startup procedures
+  ► Testing methods
+  
+  Use this document to:
+  - Understand backend architecture
+  - Learn how each API endpoint works
+  - See request/response formats
+  - Identify security issues
+  - Learn how to test the backend
+
+03_FRONTEND_DOCUMENTATION.txt
+─────────────────────────────────────────────────────────
+  ► React Native frontend documentation
+  ► All dependencies and libraries explained
+  ► Application and navigation structure
+  ► Screen components breakdown
+  ► Styling approach and patterns
+  ► State management strategy
+  ► API integration methods
+  ► Image handling and UX features
+  
+  Use this document to:
+  - Understand frontend architecture
+  - Learn about each screen component
+  - See navigation structure
+  - Understand state management
+  - Learn styling patterns
+
+04_LIBRARIES_AND_DEPENDENCIES.txt
+─────────────────────────────────────────────────────────
+  ► Complete reference of all libraries used
+  ► Backend libraries (Flask, CORS, dotenv)
+  ► Frontend libraries (React, React Native, Expo, Navigation)
+  ► Purpose and usage of each library
+  ► Version compatibility matrix
+  ► Installation instructions
+  ► Security considerations
+  ► License information
+  
+  Use this document to:
+  - Understand why each library was chosen
+  - Learn how to install dependencies
+  - Check version compatibility
+  - Plan library updates
+  - Troubleshoot dependency issues
+
+05_API_OPERATIONS_AND_METHODS.txt
+─────────────────────────────────────────────────────────
+  ► Complete API reference documentation
+  ► All 9 API endpoints detailed
+  ► HTTP methods (GET, POST)
+  ► Request/response formats
+  ► Query parameters and body schemas
+  ► Status codes and error handling
+  ► Code examples (Python, JavaScript, curl)
+  ► Testing methods
+  
+  Use this document to:
+  - Learn how to use each API endpoint
+  - Understand request/response formats
+  - See practical code examples
+  - Learn how to test APIs
+  - Implement API calls in frontend
+
+06_STEP_BY_STEP_BUILD_GUIDE.txt
+─────────────────────────────────────────────────────────
+  ► Complete project build guide from scratch
+  ► 28 detailed steps across 5 phases
+  ► Phase 1: Project Planning & Setup
+  ► Phase 2: Backend Development (9 endpoints)
+  ► Phase 3: Frontend Development (10 screens)
+  ► Phase 4: Integration & Testing
+  ► Phase 5: Documentation & Future Enhancements
+  ► Common issues and solutions
+  ► Best practices followed
+  ► Project timeline estimate
+  
+  Use this document to:
+  - Rebuild the project from scratch
+  - Understand development process
+  - Learn step-by-step implementation
+  - Avoid common pitfalls
+  - Estimate project timelines
+
+07_METHODS_AND_ALGORITHMS.txt
+─────────────────────────────────────────────────────────
+  ► Detailed explanation of all methods and algorithms
+  ► Backend methods (Flask, Python)
+  ► Frontend methods (React Hooks, JavaScript)
+  ► Search algorithms with complexity analysis
+  ► Sorting and filtering methods
+  ► Price calculation algorithms
+  ► State management patterns
+  ► Navigation methods
+  
+  Use this document to:
+  - Understand how code works internally
+  - Learn algorithms used in the project
+  - See complexity analysis
+  - Improve code performance
+  - Implement similar features
+
+08_INDEX_AND_QUICK_REFERENCE.txt (This File)
+─────────────────────────────────────────────────────────
+  ► Index of all documentation files
+  ► Quick reference guide
+  ► Common commands and workflows
+  ► Quick troubleshooting
+  ► File organization
+  
+  Use this document to:
+  - Navigate documentation quickly
+  - Find specific information
+  - Get quick answers
+  - Access common commands
+
+================================================================================
+QUICK REFERENCE - COMMON COMMANDS
+================================================================================
+
+BACKEND COMMANDS:
+-----------------
+Start Backend Server:
+  cd Backend
+  .venv\Scripts\Activate.ps1    # Windows PowerShell
+  python app.py
+
+Install Backend Dependencies:
+  pip install -r requirements.txt
+
+Test API Endpoint:
+  curl http://localhost:5000/api/health
+
+FRONTEND COMMANDS:
+------------------
+Start Frontend Development Server:
+  cd Frontend
+  npm start
+  # or
+  expo start
+
+Install Frontend Dependencies:
+  npm install
+
+Run on Specific Platform:
+  npm run android    # Android emulator
+  npm run ios        # iOS simulator
+  npm run web        # Web browser
+
+Clear Cache and Restart:
+  expo start -c
+
+PROJECT COMMANDS:
+-----------------
+Activate Virtual Environment:
+  .venv\Scripts\Activate.ps1    # Windows PowerShell
+  .venv\Scripts\activate.bat    # Windows CMD
+  source .venv/bin/activate     # Mac/Linux
+
+Check Python Version:
+  python --version
+
+Check Node Version:
+  node --version
+  npm --version
+
+================================================================================
+QUICK REFERENCE - API ENDPOINTS
+================================================================================
+
+Base URL: http://localhost:5000
+
+GET    /                        Welcome message
+GET    /api/health              Health check
+GET    /api/search              Search hotels/experiences
+GET    /api/hotels              Get all hotels
+GET    /api/hotels/<id>         Get hotel by ID
+GET    /api/experiences         Get experiences
+POST   /api/auth/register       Register user
+POST   /api/auth/login          Login user
+POST   /api/quote               Get travel quote
+
+Examples:
+  GET  http://localhost:5000/api/hotels?sort=price
+  GET  http://localhost:5000/api/search?q=hanoi&min_rating=4.5
+  POST http://localhost:5000/api/auth/login
+       Body: {"email":"user@test.com","password":"pass123"}
+
+================================================================================
+QUICK REFERENCE - PROJECT STRUCTURE
+================================================================================
+
+vaibhav_project/
+├── Backend/
+│   ├── app.py                 # Flask application (main file)
+│   ├── requirements.txt       # Python dependencies
+│   └── .venv/                 # Virtual environment
+│
+├── Frontend/
+│   ├── App.js                 # Root component
+│   ├── package.json           # Node dependencies
+│   ├── navigation/
+│   │   └── AppNavigator.js    # Navigation configuration
+│   └── screens/               # All screen components
+│       ├── HomeScreen.js      # Main discovery screen
+│       ├── SearchScreen.js    # Search functionality
+│       ├── HotelDetailScreen.js
+│       ├── GetQuoteScreen.js
+│       ├── LoginScreen.js
+│       ├── SignUpScreen.js
+│       ├── MyTripsScreen.js
+│       ├── ReviewScreen.js
+│       └── ProfileScreen.js
+│
+├── Operations/                # Documentation (this folder)
+│   ├── 01_PROJECT_OVERVIEW.txt
+│   ├── 02_BACKEND_DOCUMENTATION.txt
+│   ├── 03_FRONTEND_DOCUMENTATION.txt
+│   ├── 04_LIBRARIES_AND_DEPENDENCIES.txt
+│   ├── 05_API_OPERATIONS_AND_METHODS.txt
+│   ├── 06_STEP_BY_STEP_BUILD_GUIDE.txt
+│   ├── 07_METHODS_AND_ALGORITHMS.txt
+│   └── 08_INDEX_AND_QUICK_REFERENCE.txt
+│
+└── Project Document/          # Additional documents
+
+================================================================================
+QUICK TROUBLESHOOTING
+================================================================================
+
+PROBLEM: Backend won't start
+SOLUTION:
+  1. Check if virtual environment is activated
+  2. Run: pip install -r requirements.txt
+  3. Check if port 5000 is available
+  4. Check for Python syntax errors
+
+PROBLEM: Frontend can't connect to backend
+SOLUTION:
+  1. Verify backend is running (check terminal)
+  2. Test backend: http://localhost:5000/api/health
+  3. If on physical device, use computer's IP address
+  4. Check firewall settings
+  5. Verify CORS is enabled in backend
+
+PROBLEM: Module not found (Python)
+SOLUTION:
+  1. Activate virtual environment
+  2. Run: pip install -r requirements.txt
+  3. Check if correct Python version
+
+PROBLEM: Module not found (JavaScript)
+SOLUTION:
+  1. Delete node_modules folder
+  2. Run: npm install
+  3. Try: expo start -c (clear cache)
+
+PROBLEM: Navigation not working
+SOLUTION:
+  1. Check all screens are imported in AppNavigator
+  2. Verify screen names match navigation calls
+  3. Check navigation prop is passed correctly
+
+PROBLEM: API returns 404
+SOLUTION:
+  1. Verify endpoint URL is correct
+  2. Check backend is running
+  3. Verify route is defined in app.py
+  4. Check HTTP method (GET vs POST)
+
+PROBLEM: Images not loading
+SOLUTION:
+  1. Check internet connection
+  2. Verify image URLs are valid
+  3. Check Image component syntax
+  4. Test URLs in browser
+
+PROBLEM: Login/Register not working
+SOLUTION:
+  1. Check request format (Content-Type: application/json)
+  2. Verify backend endpoint is correct
+  3. Check request body structure
+  4. Look for errors in backend console
+  5. Test with curl or Postman
+
+================================================================================
+QUICK REFERENCE - DATA STRUCTURES
+================================================================================
+
+HOTEL OBJECT:
+{
+  "id": "1",
+  "name": "Hotel Name",
+  "rating": 5.0,
+  "reviews": 5503,
+  "location": "City, Country",
+  "price": "₹8,500",
+  "pricePerNight": 8500,
+  "description": "Hotel description...",
+  "amenities": ["Free WiFi", "Pool", "Spa"],
+  "images": ["https://...", "https://..."]
+}
+
+USER OBJECT:
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "name": "John Doe",
+  "avatar": "https://..."
+}
+
+EXPERIENCE OBJECT:
+{
+  "id": "1",
+  "rank": 1,
+  "city": "Mexico City",
+  "title": "Experience title",
+  "rating": 4.9,
+  "reviews": 4706,
+  "price": "₹13,962"
+}
+
+QUOTE OBJECT:
+{
+  "destination": "Goa, India",
+  "checkIn": "2026-02-01",
+  "checkOut": "2026-02-05",
+  "guests": 2,
+  "estimatedPrice": "₹8,000",
+  "priceBreakdown": {
+    "basePrice": "₹5,000",
+    "guestCharges": "₹3,000",
+    "taxes": "₹1,440",
+    "total": "₹9,440"
+  }
+}
+
+================================================================================
+QUICK REFERENCE - TECHNOLOGY STACK
+================================================================================
+
+BACKEND:
+  Language:       Python 3.x
+  Framework:      Flask 3.1.0
+  CORS:           flask-cors 5.0.0
+  Environment:    python-dotenv 1.0.1
+
+FRONTEND:
+  Language:       JavaScript
+  Framework:      React Native 0.81.5
+  React:          19.1.0
+  Platform:       Expo ~54.0.30
+  Navigation:     React Navigation 7.x
+  Icons:          @expo/vector-icons
+  Safe Area:      react-native-safe-area-context
+  Gestures:       react-native-gesture-handler
+
+DEVELOPMENT TOOLS:
+  Code Editor:    VS Code
+  API Testing:    curl, Postman, Thunder Client
+  Mobile Testing: Expo Go app
+  Version Control: Git (recommended)
+
+================================================================================
+QUICK REFERENCE - KEY FEATURES
+================================================================================
+
+✓ Hotel Browsing & Search
+  - Browse recommended hotels
+  - Search by name, location
+  - Filter by price, rating
+  - Sort by various criteria
+
+✓ User Authentication
+  - User registration
+  - User login
+  - Profile management (basic)
+
+✓ Travel Experiences
+  - Browse experiences
+  - View ratings and reviews
+  - Filter by city
+
+✓ Quote Generation
+  - Calculate trip cost
+  - Price breakdown
+  - Tax calculation
+
+✓ Mobile UI
+  - Bottom tab navigation
+  - Hotel detail pages
+  - Image galleries
+  - Responsive design
+
+================================================================================
+QUICK REFERENCE - FUTURE ENHANCEMENTS
+================================================================================
+
+HIGH PRIORITY:
+□ Implement password hashing (bcrypt)
+□ Add JWT authentication
+□ Connect to real database (PostgreSQL/MongoDB)
+□ Add input validation
+□ Implement proper error handling
+
+MEDIUM PRIORITY:
+□ Booking system
+□ Payment integration
+□ Email notifications
+□ Review submission
+□ Search history
+
+LOW PRIORITY:
+□ Dark mode
+□ Multi-language support
+□ Push notifications
+□ Social sharing
+□ Advanced filters
+
+DEPLOYMENT:
+□ Deploy backend to cloud (Heroku/AWS)
+□ Set up production database
+□ Configure domain and SSL
+□ Build mobile apps for stores
+□ Set up monitoring and analytics
+
+================================================================================
+DOCUMENTATION USAGE GUIDE
+================================================================================
+
+FOR NEW DEVELOPERS:
+1. Start with 01_PROJECT_OVERVIEW.txt
+2. Read 06_STEP_BY_STEP_BUILD_GUIDE.txt
+3. Reference other docs as needed
+
+FOR API INTEGRATION:
+1. Read 05_API_OPERATIONS_AND_METHODS.txt
+2. Use code examples provided
+3. Test with provided curl commands
+
+FOR UNDERSTANDING CODE:
+1. Read 02_BACKEND_DOCUMENTATION.txt for backend
+2. Read 03_FRONTEND_DOCUMENTATION.txt for frontend
+3. Check 07_METHODS_AND_ALGORITHMS.txt for details
+
+FOR TROUBLESHOOTING:
+1. Check this file's Quick Troubleshooting section
+2. Review relevant documentation
+3. Check code examples in API docs
+
+FOR ADDING FEATURES:
+1. Review existing architecture
+2. Follow established patterns
+3. Update documentation after changes
+
+================================================================================
+CONTACT & SUPPORT
+================================================================================
+
+Project Location: c:\Users\ashut\OneDrive\Desktop\vaibhav_project
+
+For questions about:
+- Backend: See 02_BACKEND_DOCUMENTATION.txt
+- Frontend: See 03_FRONTEND_DOCUMENTATION.txt
+- APIs: See 05_API_OPERATIONS_AND_METHODS.txt
+- Setup: See 06_STEP_BY_STEP_BUILD_GUIDE.txt
+
+================================================================================
+VERSION HISTORY
+================================================================================
+
+Version 1.0 - January 3, 2026
+  - Initial documentation created
+  - All 8 documentation files completed
+  - Covers complete project as built
+
+================================================================================
+NOTES
+================================================================================
+
+⚠️ IMPORTANT SECURITY WARNINGS:
+- Passwords stored in plain text (DO NOT deploy to production!)
+- No JWT authentication implemented
+- CORS open to all origins
+- No rate limiting
+- No input validation
+
+These issues MUST be addressed before any production deployment.
+
+The documentation is current as of the project state on January 3, 2026.
+Update documentation when making significant changes to the project.
+
+================================================================================
+END OF INDEX & QUICK REFERENCE
+================================================================================

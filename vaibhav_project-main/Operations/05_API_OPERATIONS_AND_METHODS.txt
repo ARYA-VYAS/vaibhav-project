@@ -1,0 +1,818 @@
+================================================================================
+API OPERATIONS & METHODS COMPLETE REFERENCE
+================================================================================
+Backend API Documentation
+Base URL: http://localhost:5000
+Format: JSON
+Authentication: None (currently)
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. General Information
+2. HTTP Methods Used
+3. API Endpoints Reference
+4. Request/Response Formats
+5. Error Handling
+6. Code Examples
+7. Testing Methods
+
+================================================================================
+1. GENERAL INFORMATION
+================================================================================
+
+API Type: RESTful
+Data Format: JSON
+CORS: Enabled for all origins
+Base URL (Development): http://localhost:5000
+Base URL (Production): TBD
+
+HTTP Status Codes Used:
+- 200 OK: Successful request
+- 400 Bad Request: Invalid input
+- 401 Unauthorized: Invalid credentials
+- 404 Not Found: Resource not found
+- 500 Internal Server Error: Server error
+
+Content-Type: application/json
+Accept: application/json
+
+================================================================================
+2. HTTP METHODS USED
+================================================================================
+
+GET:
+- Retrieve data
+- No request body
+- Parameters in URL query string
+- Idempotent (safe to repeat)
+- Examples: Search, get hotels, get experiences
+
+POST:
+- Create new resources
+- Submit data
+- Request body contains data
+- Not idempotent
+- Examples: Register, login, get quote
+
+PUT/PATCH:
+- Not currently implemented
+- Future: Update resources
+
+DELETE:
+- Not currently implemented
+- Future: Delete resources
+
+================================================================================
+3. API ENDPOINTS REFERENCE
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 1: ROOT / WELCOME                                              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /
+Purpose: API information and available endpoints
+
+Request:
+  No parameters required
+
+Response (200 OK):
+{
+  "message": "Welcome to Travel Agency API",
+  "status": "success",
+  "endpoints": {
+    "search": "/api/search?q=<query>",
+    "hotels": "/api/hotels",
+    "experiences": "/api/experiences",
+    "auth": "/api/auth/login, /api/auth/register"
+  }
+}
+
+Usage:
+- Check if API is accessible
+- Get list of available endpoints
+- API documentation reference
+
+Example Request:
+curl http://localhost:5000/
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 2: HEALTH CHECK                                                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /api/health
+Purpose: Service health monitoring
+
+Request:
+  No parameters required
+
+Response (200 OK):
+{
+  "status": "healthy",
+  "service": "Travel Agency Backend"
+}
+
+Usage:
+- Monitoring
+- Load balancer health checks
+- Verify service availability
+
+Example Request:
+curl http://localhost:5000/api/health
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 3: SEARCH                                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /api/search
+Purpose: Search hotels and experiences
+
+Query Parameters:
+  q (string, required): Search query
+  category (string, optional): 'all' | 'hotels' | 'experiences'
+    Default: 'all'
+  min_price (integer, optional): Minimum price filter
+    Default: 0
+  max_price (integer, optional): Maximum price filter
+    Default: 100000
+  min_rating (float, optional): Minimum rating filter
+    Default: 0
+
+Search Algorithm:
+  For Hotels:
+    - Searches in: name, location, description
+    - Case-insensitive partial match
+    - Filters by: pricePerNight, rating
+  
+  For Experiences:
+    - Searches in: title, city
+    - Case-insensitive partial match
+
+Response (200 OK):
+{
+  "status": "success",
+  "results": {
+    "hotels": [
+      {
+        "id": "1",
+        "name": "The Oriental Jade Hotel",
+        "rating": 5.0,
+        "reviews": 5503,
+        "location": "Hanoi, Vietnam",
+        "price": "₹8,500",
+        "pricePerNight": 8500,
+        "description": "Experience luxury...",
+        "amenities": ["Free WiFi", "Pool", "Spa", ...],
+        "images": ["https://...", ...]
+      }
+    ],
+    "experiences": [...]
+  },
+  "total_hotels": 2,
+  "total_experiences": 1,
+  "query": "hanoi"
+}
+
+Example Requests:
+curl "http://localhost:5000/api/search?q=hanoi"
+curl "http://localhost:5000/api/search?q=hotel&category=hotels&min_price=5000&max_price=10000"
+curl "http://localhost:5000/api/search?q=goa&min_rating=4.5"
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/search?q=${encodeURIComponent(query)}`);
+const data = await response.json();
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 4: GET ALL HOTELS                                              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /api/hotels
+Purpose: Retrieve list of all hotels with sorting
+
+Query Parameters:
+  location (string, optional): Filter by location
+    Example: "hanoi", "vietnam", "mumbai"
+  sort (string, optional): Sort criterion
+    Values: 'rating' | 'price' | 'reviews'
+    Default: 'rating'
+
+Sorting Logic:
+  - rating: Descending (5.0 → 4.0)
+  - price: Ascending (lowest first)
+  - reviews: Descending (most reviewed first)
+
+Response (200 OK):
+{
+  "status": "success",
+  "hotels": [
+    {
+      "id": "1",
+      "name": "The Oriental Jade Hotel",
+      "rating": 5.0,
+      "reviews": 5503,
+      "location": "Hanoi, Vietnam",
+      "price": "₹8,500",
+      "pricePerNight": 8500,
+      "description": "...",
+      "amenities": [...],
+      "images": [...]
+    },
+    ...
+  ],
+  "total": 5
+}
+
+Example Requests:
+curl http://localhost:5000/api/hotels
+curl "http://localhost:5000/api/hotels?location=hanoi"
+curl "http://localhost:5000/api/hotels?sort=price"
+curl "http://localhost:5000/api/hotels?location=india&sort=reviews"
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/hotels?sort=rating`);
+const data = await response.json();
+setHotels(data.hotels);
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 5: GET HOTEL BY ID                                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /api/hotels/<hotel_id>
+Purpose: Retrieve specific hotel details
+
+Path Parameters:
+  hotel_id (string, required): Unique hotel identifier
+    Example: "1", "2", "3"
+
+Response (200 OK):
+{
+  "status": "success",
+  "hotel": {
+    "id": "1",
+    "name": "The Oriental Jade Hotel",
+    "rating": 5.0,
+    "reviews": 5503,
+    "location": "Hanoi, Vietnam",
+    "price": "₹8,500",
+    "pricePerNight": 8500,
+    "description": "Experience luxury...",
+    "amenities": ["Free WiFi", "Pool", "Spa", ...],
+    "images": [
+      "https://images.unsplash.com/...",
+      "https://images.unsplash.com/..."
+    ]
+  }
+}
+
+Response (404 Not Found):
+{
+  "status": "error",
+  "message": "Hotel not found"
+}
+
+Example Requests:
+curl http://localhost:5000/api/hotels/1
+curl http://localhost:5000/api/hotels/999  # Returns 404
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/hotels/${hotelId}`);
+if (response.ok) {
+  const data = await response.json();
+  setHotel(data.hotel);
+} else {
+  console.error('Hotel not found');
+}
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 6: GET EXPERIENCES                                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: GET
+URL: /api/experiences
+Purpose: Retrieve travel experiences
+
+Query Parameters:
+  city (string, optional): Filter by city
+    Example: "rome", "mexico city", "goa"
+
+Response (200 OK):
+{
+  "status": "success",
+  "experiences": [
+    {
+      "id": "1",
+      "rank": 1,
+      "city": "Mexico City",
+      "title": "Balloon flight + pick up in CDMX + Breakfast in Cave",
+      "rating": 4.9,
+      "reviews": 4706,
+      "price": "₹13,962"
+    },
+    ...
+  ],
+  "total": 3
+}
+
+Example Requests:
+curl http://localhost:5000/api/experiences
+curl "http://localhost:5000/api/experiences?city=rome"
+curl "http://localhost:5000/api/experiences?city=goa"
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/experiences?city=${city}`);
+const data = await response.json();
+setExperiences(data.experiences);
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 7: USER REGISTRATION                                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: POST
+URL: /api/auth/register
+Purpose: Register new user account
+
+Request Headers:
+  Content-Type: application/json
+
+Request Body:
+{
+  "email": "user@example.com",
+  "password": "securepassword123",
+  "name": "John Doe"
+}
+
+Validation Rules:
+  - All fields required (email, password, name)
+  - Email must be unique
+  - Email is case-insensitive (stored lowercase)
+  - No password strength validation (should be added)
+
+Response (200 OK - Success):
+{
+  "status": "success",
+  "message": "User registered successfully",
+  "user": {
+    "email": "user@example.com",
+    "name": "John Doe",
+    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"
+  }
+}
+
+Response (400 Bad Request - User Exists):
+{
+  "status": "error",
+  "message": "User already exists"
+}
+
+Response (400 Bad Request - Missing Fields):
+{
+  "status": "error",
+  "message": "Email, password, and name are required"
+}
+
+Response (400 Bad Request - No Data):
+{
+  "status": "error",
+  "message": "No data provided"
+}
+
+Example Request (curl):
+curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"pass123","name":"Test User"}'
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/auth/register`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email, password, name })
+});
+const data = await response.json();
+if (data.status === 'success') {
+  // Store user info, navigate to home
+}
+
+Security Warning:
+⚠️ Password stored in plain text - MUST implement hashing before production!
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 8: USER LOGIN                                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: POST
+URL: /api/auth/login
+Purpose: Authenticate user
+
+Request Headers:
+  Content-Type: application/json
+
+Request Body:
+{
+  "email": "user@example.com",
+  "password": "securepassword123"
+}
+
+Validation Rules:
+  - Email and password required
+  - Email is case-insensitive
+  - Password must match exactly
+
+Response (200 OK - Success):
+{
+  "status": "success",
+  "message": "Login successful",
+  "user": {
+    "email": "user@example.com",
+    "name": "John Doe",
+    "avatar": "https://images.unsplash.com/..."
+  }
+}
+
+Response (401 Unauthorized - Invalid Credentials):
+{
+  "status": "error",
+  "message": "Invalid credentials"
+}
+
+Response (400 Bad Request - Missing Fields):
+{
+  "status": "error",
+  "message": "Email and password are required"
+}
+
+Response (400 Bad Request - No Data):
+{
+  "status": "error",
+  "message": "No data provided"
+}
+
+Example Request (curl):
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"pass123"}'
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/auth/login`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email, password })
+});
+const data = await response.json();
+if (data.status === 'success') {
+  // Store user info
+  setUser(data.user);
+  navigation.navigate('Home');
+}
+
+Security Warning:
+⚠️ No JWT tokens - should implement token-based auth!
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ENDPOINT 9: GET QUOTE                                                   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Method: POST
+URL: /api/quote
+Purpose: Generate travel quote with price breakdown
+
+Request Headers:
+  Content-Type: application/json
+
+Request Body:
+{
+  "destination": "Goa, India",
+  "checkIn": "2026-02-01",
+  "checkOut": "2026-02-05",
+  "guests": 2
+}
+
+Pricing Formula:
+  Base Price: ₹5,000 (fixed)
+  Per Guest Charge: ₹1,500 per guest
+  Subtotal: Base + (Guests × Per Guest)
+  Tax Rate: 18%
+  Total: Subtotal × 1.18
+
+Example Calculation (2 guests):
+  Base: ₹5,000
+  Guest Charges: 2 × ₹1,500 = ₹3,000
+  Subtotal: ₹5,000 + ₹3,000 = ₹8,000
+  Taxes (18%): ₹8,000 × 0.18 = ₹1,440
+  Total: ₹8,000 + ₹1,440 = ₹9,440
+
+Response (200 OK):
+{
+  "status": "success",
+  "quote": {
+    "destination": "Goa, India",
+    "checkIn": "2026-02-01",
+    "checkOut": "2026-02-05",
+    "guests": 2,
+    "estimatedPrice": "₹8,000",
+    "priceBreakdown": {
+      "basePrice": "₹5,000",
+      "guestCharges": "₹3,000",
+      "taxes": "₹1,440",
+      "total": "₹9,440"
+    }
+  }
+}
+
+Response (400 Bad Request):
+{
+  "status": "error",
+  "message": "No data provided"
+}
+
+Example Request (curl):
+curl -X POST http://localhost:5000/api/quote \
+  -H "Content-Type: application/json" \
+  -d '{"destination":"Goa","checkIn":"2026-02-01","checkOut":"2026-02-05","guests":3}'
+
+Frontend Usage:
+const response = await fetch(`${API_URL}/api/quote`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ destination, checkIn, checkOut, guests })
+});
+const data = await response.json();
+if (data.status === 'success') {
+  displayQuote(data.quote);
+}
+
+================================================================================
+4. REQUEST/RESPONSE FORMATS
+================================================================================
+
+STANDARD SUCCESS RESPONSE:
+{
+  "status": "success",
+  "message": "Optional success message",
+  "data": { ... }  // or "hotels", "experiences", "user", etc.
+}
+
+STANDARD ERROR RESPONSE:
+{
+  "status": "error",
+  "message": "Error description"
+}
+
+COMMON REQUEST HEADERS:
+Content-Type: application/json
+Accept: application/json
+
+COMMON RESPONSE HEADERS:
+Content-Type: application/json
+Access-Control-Allow-Origin: * (CORS enabled)
+
+================================================================================
+5. ERROR HANDLING
+================================================================================
+
+ERROR TYPES:
+
+1. 400 Bad Request
+   - Missing required fields
+   - Invalid data format
+   - Business logic violations
+   Examples:
+     * Email already exists
+     * No data provided
+     * Required fields missing
+
+2. 401 Unauthorized
+   - Invalid credentials
+   - Password mismatch
+   - User not found
+
+3. 404 Not Found
+   - Resource doesn't exist
+   - Invalid ID
+   Example: Hotel ID not found
+
+4. 500 Internal Server Error
+   - Unhandled exceptions
+   - Server crashes
+   - Database errors (when implemented)
+
+ERROR RESPONSE PATTERN:
+Always includes:
+  - "status": "error"
+  - "message": Human-readable error description
+
+Frontend Error Handling:
+try {
+  const response = await fetch(url);
+  const data = await response.json();
+  
+  if (data.status === 'error') {
+    // Handle API error
+    showError(data.message);
+  }
+} catch (error) {
+  // Handle network error
+  showError('Connection failed');
+}
+
+================================================================================
+6. CODE EXAMPLES
+================================================================================
+
+PYTHON (Backend Implementation):
+--------------------------------
+
+@app.route('/api/hotels')
+def get_hotels():
+    location = request.args.get('location', '').lower()
+    sort_by = request.args.get('sort', 'rating')
+    
+    filtered_hotels = hotels_data.copy()
+    
+    if location:
+        filtered_hotels = [h for h in filtered_hotels if location in h['location'].lower()]
+    
+    if sort_by == 'rating':
+        filtered_hotels.sort(key=lambda x: x['rating'], reverse=True)
+    elif sort_by == 'price':
+        filtered_hotels.sort(key=lambda x: x['pricePerNight'])
+    
+    return jsonify({
+        'status': 'success',
+        'hotels': filtered_hotels,
+        'total': len(filtered_hotels)
+    })
+
+JAVASCRIPT (Frontend - React Native):
+-------------------------------------
+
+// GET Request Example
+const fetchHotels = async () => {
+  try {
+    const response = await fetch('http://localhost:5000/api/hotels?sort=rating');
+    const data = await response.json();
+    
+    if (data.status === 'success') {
+      setHotels(data.hotels);
+    }
+  } catch (error) {
+    console.error('Failed to fetch hotels:', error);
+  }
+};
+
+// POST Request Example
+const loginUser = async (email, password) => {
+  try {
+    const response = await fetch('http://localhost:5000/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+    
+    const data = await response.json();
+    
+    if (data.status === 'success') {
+      setUser(data.user);
+      navigation.navigate('Home');
+    } else {
+      Alert.alert('Error', data.message);
+    }
+  } catch (error) {
+    Alert.alert('Error', 'Network request failed');
+  }
+};
+
+CURL COMMAND EXAMPLES:
+---------------------
+
+# GET request
+curl http://localhost:5000/api/hotels
+
+# GET with query parameters
+curl "http://localhost:5000/api/search?q=hanoi&min_rating=4.5"
+
+# POST request with JSON body
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@test.com","password":"pass123"}'
+
+# POST request with pretty output
+curl -X POST http://localhost:5000/api/quote \
+  -H "Content-Type: application/json" \
+  -d '{"destination":"Goa","checkIn":"2026-02-01","checkOut":"2026-02-05","guests":2}' \
+  | python -m json.tool
+
+================================================================================
+7. TESTING METHODS
+================================================================================
+
+METHOD 1: Browser Testing (GET only)
+------------------------------------
+- Open: http://localhost:5000/
+- Open: http://localhost:5000/api/health
+- Open: http://localhost:5000/api/hotels
+- Open: http://localhost:5000/api/search?q=hanoi
+
+METHOD 2: Postman/Thunder Client
+--------------------------------
+1. Create new request
+2. Set method (GET/POST)
+3. Enter URL
+4. Add headers (for POST)
+5. Add JSON body (for POST)
+6. Send request
+7. View response
+
+METHOD 3: curl (Command Line)
+-----------------------------
+See examples above in section 6
+
+METHOD 4: Python Requests
+------------------------
+import requests
+
+# GET
+response = requests.get('http://localhost:5000/api/hotels')
+print(response.json())
+
+# POST
+data = {'email': 'test@test.com', 'password': 'pass', 'name': 'Test'}
+response = requests.post('http://localhost:5000/api/auth/register', json=data)
+print(response.json())
+
+METHOD 5: JavaScript Fetch (Frontend)
+------------------------------------
+See examples in section 6
+
+METHOD 6: Automated Testing (Future)
+-----------------------------------
+Consider implementing:
+- pytest for Python backend
+- Jest for JavaScript frontend
+- Integration tests
+- End-to-end tests
+
+================================================================================
+API VERSIONING (Future Consideration)
+================================================================================
+
+Currently: No versioning
+Future: Consider /api/v1/, /api/v2/ structure
+
+Benefits:
+- Backward compatibility
+- Gradual migration
+- Multiple versions in production
+
+Example:
+/api/v1/hotels  (old version)
+/api/v2/hotels  (new version with additional features)
+
+================================================================================
+RATE LIMITING (Not Implemented)
+================================================================================
+
+Should implement in production:
+- Limit requests per IP
+- Prevent abuse
+- Protect server resources
+
+Recommendation: Use flask-limiter
+Example: @limiter.limit("100 per hour")
+
+================================================================================
+AUTHENTICATION FLOW (Current vs. Recommended)
+================================================================================
+
+CURRENT (Insecure):
+1. User sends email/password
+2. Server checks credentials
+3. Returns user object
+4. Frontend stores user data
+5. No session/token management
+
+RECOMMENDED (Secure):
+1. User sends email/password
+2. Server validates and hashes password check
+3. Server generates JWT token
+4. Returns token + user data
+5. Frontend stores token
+6. All subsequent requests include token in header
+7. Server validates token for protected routes
+
+================================================================================

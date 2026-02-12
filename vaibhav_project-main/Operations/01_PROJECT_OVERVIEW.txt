@@ -1,0 +1,214 @@
+================================================================================
+PROJECT OVERVIEW - TRAVEL AGENCY APPLICATION
+================================================================================
+Date Created: January 3, 2026
+Project Name: Vaibhav Travel Agency Project
+Project Type: Full-Stack Mobile Application
+
+================================================================================
+PROJECT DESCRIPTION
+================================================================================
+
+A comprehensive travel agency mobile application built with React Native for 
+the frontend and Flask (Python) for the backend. The application allows users 
+to discover, search, and book hotels, experiences, and travel packages.
+
+================================================================================
+PROJECT STRUCTURE
+================================================================================
+
+vaibhav_project/
+├── Backend/                    # Flask REST API Server
+│   ├── app.py                 # Main Flask application
+│   └── requirements.txt       # Python dependencies
+│
+├── Frontend/                  # React Native Mobile App
+│   ├── App.js                # Entry point
+│   ├── package.json          # Node.js dependencies
+│   ├── index.js              # App registration
+│   ├── app.json              # Expo configuration
+│   ├── assets/               # Images and media files
+│   ├── navigation/           # Navigation setup
+│   │   └── AppNavigator.js  # Main navigation configuration
+│   └── screens/              # Application screens
+│       ├── HomeScreen.js
+│       ├── SearchScreen.js
+│       ├── HotelDetailScreen.js
+│       ├── GetQuoteScreen.js
+│       ├── LoginScreen.js
+│       ├── SignUpScreen.js
+│       ├── SignInScreen.js
+│       ├── MyTripsScreen.js
+│       ├── ReviewScreen.js
+│       └── ProfileScreen.js
+│
+├── Operations/               # Project documentation (this folder)
+│   └── [Documentation files]
+│
+└── Project Document/         # Additional project documents
+
+================================================================================
+TECHNOLOGY STACK
+================================================================================
+
+BACKEND:
+--------
+- Language: Python 3.x
+- Framework: Flask 3.1.0
+- CORS Support: flask-cors 5.0.0
+- Environment Management: python-dotenv 1.0.1
+- Server: Flask Development Server (Port 5000)
+- Data Storage: In-memory (dictionary/list structures)
+
+FRONTEND:
+---------
+- Framework: React Native 0.81.5
+- Runtime: Expo ~54.0.30
+- React Version: 19.1.0
+- Navigation: React Navigation (Stack + Bottom Tabs)
+- Icons: Expo Vector Icons
+- Safe Area: react-native-safe-area-context
+- Gestures: react-native-gesture-handler
+
+================================================================================
+KEY FEATURES
+================================================================================
+
+1. USER AUTHENTICATION
+   - User registration
+   - User login
+   - Profile management
+
+2. HOTEL DISCOVERY
+   - Browse recommended hotels
+   - View hotel details with multiple images
+   - See amenities, ratings, and reviews
+   - Check pricing information
+
+3. SEARCH FUNCTIONALITY
+   - Search hotels by name or location
+   - Filter by category (hotels, experiences)
+   - Filter by price range
+   - Filter by minimum rating
+
+4. EXPERIENCES
+   - Browse travel experiences
+   - View experience details
+   - Check ratings and reviews
+
+5. QUOTE GENERATION
+   - Get travel quotes
+   - Specify destination, dates, and guests
+   - View price breakdown with taxes
+
+6. NAVIGATION
+   - Bottom tab navigation
+   - Stack navigation for detailed views
+   - Smooth transitions between screens
+
+================================================================================
+APPLICATION FLOW
+================================================================================
+
+1. App Launch → Home Screen (Discover Tab)
+2. User can browse categories, hotels, and experiences
+3. Search functionality available across the app
+4. Users can view detailed information about hotels
+5. Quote generation for custom travel planning
+6. Authentication required for booking/profile access
+7. Bottom tabs for easy navigation:
+   - Discover (Home)
+   - Trips (My bookings)
+   - Review (User reviews)
+   - Profile (User account)
+
+================================================================================
+DATA MODELS
+================================================================================
+
+HOTEL MODEL:
+- id: Unique identifier
+- name: Hotel name
+- rating: Star rating (0-5)
+- reviews: Number of reviews
+- location: City/Country
+- price: Formatted price string
+- pricePerNight: Numeric price value
+- description: Detailed description
+- amenities: Array of amenity strings
+- images: Array of image URLs
+
+USER MODEL:
+- email: User email (unique identifier)
+- password: User password (plain text - needs hashing in production)
+- name: User display name
+- avatar: Profile picture URL
+
+EXPERIENCE MODEL:
+- id: Unique identifier
+- rank: Popularity rank
+- city: Location city
+- title: Experience title
+- rating: Rating (0-5)
+- reviews: Number of reviews
+- price: Formatted price string
+
+================================================================================
+API ARCHITECTURE
+================================================================================
+
+Backend serves RESTful API endpoints at http://localhost:5000
+Frontend makes HTTP requests to fetch and submit data
+CORS enabled for cross-origin requests
+JSON format for all data exchange
+
+================================================================================
+DEVELOPMENT ENVIRONMENT
+================================================================================
+
+- Operating System: Windows
+- Python Environment: Virtual Environment (.venv)
+- Node.js: Required for React Native
+- Expo CLI: For running React Native app
+- Code Editor: VS Code (implied from workspace)
+
+================================================================================
+PROJECT STATUS
+================================================================================
+
+Current State: Development Phase
+- Backend API: Functional with core endpoints
+- Frontend: Fully designed UI with navigation
+- Authentication: Basic implementation (needs security improvements)
+- Database: In-memory (needs persistent database)
+- Deployment: Local development only
+
+================================================================================
+NEXT STEPS / IMPROVEMENTS NEEDED
+================================================================================
+
+1. Security Enhancements:
+   - Implement password hashing (bcrypt)
+   - Add JWT token authentication
+   - Secure API endpoints
+
+2. Database Integration:
+   - Replace in-memory storage with PostgreSQL/MongoDB
+   - Implement data persistence
+   - Add database migrations
+
+3. Features to Add:
+   - Booking system
+   - Payment integration
+   - Email notifications
+   - Review submission
+   - Trip history
+
+4. Production Readiness:
+   - Error handling improvements
+   - Input validation
+   - API rate limiting
+   - Environment configuration
+   - Deployment setup (AWS/Heroku)
+
+================================================================================

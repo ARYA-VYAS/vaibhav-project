@@ -1,0 +1,613 @@
+================================================================================
+FRONTEND DOCUMENTATION - REACT NATIVE MOBILE APP
+================================================================================
+Framework: React Native 0.81.5
+Platform: Expo ~54.0.30
+React Version: 19.1.0
+
+================================================================================
+FRONTEND DEPENDENCIES & LIBRARIES
+================================================================================
+
+1. EXPO (~54.0.30)
+   - Purpose: Development platform for React Native
+   - Features: Provides development tools, build services, OTA updates
+   - Usage: expo start, expo build
+   - Configuration: app.json
+
+2. REACT (19.1.0)
+   - Purpose: Core React library for component-based UI
+   - Usage: Component creation, hooks, state management
+   - Import: import React, { useState, useEffect } from 'react'
+
+3. REACT NATIVE (0.81.5)
+   - Purpose: Mobile app framework
+   - Components Used:
+     * View - Container component
+     * Text - Text display
+     * StyleSheet - Styling
+     * ScrollView - Scrollable container
+     * Image - Image display
+     * TextInput - User input
+     * TouchableOpacity - Touchable button
+     * FlatList - Efficient list rendering
+     * Dimensions - Screen dimensions
+     * Modal - Modal dialogs
+     * ActivityIndicator - Loading spinner
+     * ImageBackground - Background images
+     * Platform - Platform-specific code
+
+4. EXPO-STATUS-BAR (~3.0.9)
+   - Purpose: Control status bar appearance
+   - Usage: <StatusBar style="dark" />
+   - Import: import { StatusBar } from 'expo-status-bar'
+
+5. @REACT-NAVIGATION/NATIVE (^7.1.26)
+   - Purpose: Core navigation library
+   - Features: Navigation state management, routing
+   - Import: import { NavigationContainer } from '@react-navigation/native'
+
+6. @REACT-NAVIGATION/STACK (^7.6.13)
+   - Purpose: Stack-based navigation
+   - Features: Screen stacking, push/pop navigation, animations
+   - Usage: Detail screens, authentication flows
+   - Import: import { createStackNavigator } from '@react-navigation/stack'
+
+7. @REACT-NAVIGATION/BOTTOM-TABS (^7.9.0)
+   - Purpose: Bottom tab navigation
+   - Features: Tab bar, multiple tab screens
+   - Usage: Main app navigation (Discover, Trips, Review, Profile)
+   - Import: import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+
+8. REACT-NATIVE-GESTURE-HANDLER (~2.28.0)
+   - Purpose: Native gesture handling
+   - Required by: React Navigation
+   - Usage: Swipe gestures, touch handling
+   - Import: import { GestureHandlerRootView } from 'react-native-gesture-handler'
+
+9. REACT-NATIVE-SAFE-AREA-CONTEXT (^5.6.2)
+   - Purpose: Handle safe areas (notches, status bars)
+   - Usage: SafeAreaView, useSafeAreaInsets hook
+   - Import: import { SafeAreaProvider } from 'react-native-safe-area-context'
+
+10. REACT-NATIVE-SCREENS (~4.16.0)
+    - Purpose: Native screen optimization
+    - Required by: React Navigation
+    - Features: Better performance for navigation
+
+11. @EXPO/VECTOR-ICONS (^15.0.3)
+    - Purpose: Icon library
+    - Icon Sets Used:
+      * Ionicons - Primary icons
+      * FontAwesome5 - Category icons
+      * MaterialCommunityIcons - Specialty icons
+      * Feather - Additional icons
+    - Usage: <Ionicons name="airplane" size={24} color="#00a680" />
+    - Import: import { Ionicons, FontAwesome5 } from '@expo/vector-icons'
+
+================================================================================
+APPLICATION STRUCTURE
+================================================================================
+
+App.js (Root Component)
+├── GestureHandlerRootView (Gesture support)
+│   └── SafeAreaProvider (Safe area management)
+│       ├── StatusBar (Status bar configuration)
+│       └── AppNavigator (Main navigation)
+│           ├── NavigationContainer
+│           └── Stack Navigator
+│               ├── MainTabs (Bottom Tab Navigator)
+│               │   ├── Discover Tab → HomeScreen
+│               │   ├── Trips Tab → MyTripsScreen
+│               │   ├── Review Tab → ReviewScreen
+│               │   └── Profile Tab → ProfileScreen
+│               ├── SignIn Screen
+│               ├── Search Screen
+│               ├── GetQuote Screen
+│               ├── Login Screen
+│               ├── SignUp Screen
+│               └── HotelDetail Screen
+
+================================================================================
+NAVIGATION STRUCTURE (AppNavigator.js)
+================================================================================
+
+NAVIGATORS USED:
+1. Stack Navigator - Main app navigation structure
+2. Bottom Tab Navigator - Primary navigation (4 tabs)
+
+TAB CONFIGURATION:
+1. Discover Tab
+   - Icon: compass / compass-outline
+   - Component: HomeScreen
+   - Color: #00a680 (active), #666 (inactive)
+   - Label: "Discover"
+
+2. Trips Tab
+   - Icon: airplane / airplane-outline
+   - Component: MyTripsScreen
+   - Label: "Trips"
+
+3. Review Tab
+   - Icon: star / star-outline
+   - Component: ReviewScreen
+   - Label: "Review"
+
+4. Profile Tab
+   - Icon: person-circle / person-circle-outline
+   - Component: ProfileScreen
+   - Label: "Profile"
+
+STACK SCREENS:
+- MainTabs (Initial route)
+- SignIn
+- Search
+- GetQuote
+- Login
+- SignUp
+- HotelDetail
+
+TAB BAR STYLING:
+- Height: 60px + safe area insets
+- Background: White (#fff)
+- Border Top: 1px solid #eee
+- Active Tint: #00a680 (Teal green)
+- Inactive Tint: #666 (Gray)
+- Label Font Size: 12px
+- Font Weight: 500
+
+NAVIGATION METHODS:
+- navigation.navigate('ScreenName') - Navigate to screen
+- navigation.navigate('ScreenName', { params }) - With parameters
+- navigation.goBack() - Return to previous screen
+- navigation.push('ScreenName') - Push new instance
+
+================================================================================
+SCREEN COMPONENTS
+================================================================================
+
+1. HOMESCREEN.JS
+   Purpose: Main discovery screen
+   
+   Features:
+   - Hero image carousel
+   - Search functionality
+   - Category navigation (Flights, Hotels, Homestays, etc.)
+   - Popular destinations
+   - Recommended hotels
+   - Top experiences
+   - Promotional banners
+   
+   State Management:
+   - searchText: Search query
+   - activeHero: Current hero image index
+   - selectedCategory: Active category
+   
+   Data Structures:
+   - categories: Array of 10 travel categories
+   - popularDestinations: 6 popular locations
+   - heroImages: 4 carousel images
+   - recommendedHotels: 4 hotel objects
+   - experiences: 3 experience objects
+   
+   Components Used:
+   - ScrollView: Main scrollable container
+   - TextInput: Search input
+   - FlatList: Horizontal scrolling lists
+   - TouchableOpacity: Interactive elements
+   - Image: Hotel and destination images
+   
+   Navigation:
+   - Search screen (on search press)
+   - HotelDetail screen (on hotel press)
+   - GetQuote screen (on "Get Quote" button)
+
+2. SEARCHSCREEN.JS
+   Purpose: Hotel search and filtering
+   
+   Features:
+   - Search bar with real-time search
+   - Backend API integration
+   - Guest/room selection modal
+   - Date selection (check-in/check-out)
+   - Favorite hotels functionality
+   - Hotel filtering
+   - Loading states
+   
+   API Integration:
+   - Endpoint: GET /api/search?q={query}
+   - Fallback to local data on error
+   - Loading indicator during fetch
+   
+   State Management:
+   - searchQuery: Current search text
+   - checkIn/checkOut: Selected dates
+   - rooms, adults, children: Guest configuration
+   - searchResults: Filtered hotel results
+   - isLoading: Loading state
+   - favorites: Favorited hotel IDs
+   - showGuestModal: Modal visibility
+   
+   Hotel Card Features:
+   - Hotel image
+   - Name, location, rating
+   - Price display with original price
+   - Amenities (up to 3)
+   - Favorite toggle button
+   
+   Price Formatting:
+   - Indian Rupee format (₹)
+   - Comma-separated thousands
+   - Original price with strikethrough
+
+3. HOTELDETAILSCREEN.JS
+   Purpose: Detailed hotel information
+   
+   Features:
+   - Image gallery carousel
+   - Hotel name and rating
+   - Location information
+   - Price per night
+   - Detailed description
+   - Amenities list
+   - Reviews display
+   - Book now button
+   
+   Props Received:
+   - route.params.hotel: Complete hotel object
+   
+   Image Gallery:
+   - Horizontal ScrollView
+   - Multiple hotel images
+   - Page indicator dots
+   - Swipeable gallery
+   
+   Amenity Display:
+   - Icon for each amenity
+   - Chip-style badges
+   - Wrapped layout
+
+4. GETQUOTESCREEN.JS
+   Purpose: Travel quote generation
+   
+   Features:
+   - Destination input
+   - Check-in date picker
+   - Check-out date picker
+   - Guest count selector
+   - Quote calculation
+   - Price breakdown display
+   
+   API Integration:
+   - Endpoint: POST /api/quote
+   - Request Body: { destination, checkIn, checkOut, guests }
+   
+   Quote Display:
+   - Estimated total price
+   - Base price
+   - Guest charges
+   - Tax calculation
+   - Final total with taxes
+
+5. LOGINSCREEN.JS / SIGNUPSCREEN.JS / SIGNINSCREEN.JS
+   Purpose: User authentication
+   
+   Features:
+   - Email input
+   - Password input
+   - Form validation
+   - API integration
+   - Error handling
+   - Navigation to home on success
+   
+   API Endpoints:
+   - POST /api/auth/login
+   - POST /api/auth/register
+   
+   Validation:
+   - Required fields
+   - Email format
+   - Password strength (optional)
+
+6. MYTRIPSSCREEN.JS
+   Purpose: User's booked trips
+   
+   Features:
+   - List of bookings
+   - Trip status
+   - Upcoming/past trips
+   - Trip details
+   
+   Current State: Placeholder screen
+
+7. REVIEWSCREEN.JS
+   Purpose: User reviews and ratings
+   
+   Features:
+   - Write reviews
+   - View past reviews
+   - Rating system
+   
+   Current State: Placeholder screen
+
+8. PROFILESCREEN.JS
+   Purpose: User profile management
+   
+   Features:
+   - User information
+   - Profile picture
+   - Account settings
+   - Logout functionality
+   
+   Current State: Placeholder screen
+
+================================================================================
+STYLING APPROACH
+================================================================================
+
+METHOD: StyleSheet.create()
+- Optimized for React Native
+- Type checking support
+- Better performance
+
+COMMON STYLE PATTERNS:
+1. Container Styles:
+   - flex: 1
+   - backgroundColor: '#fff'
+
+2. Card Styles:
+   - borderRadius: 12-16
+   - shadowColor: '#000'
+   - shadowOffset, shadowOpacity, shadowRadius
+   - elevation (Android)
+
+3. Text Styles:
+   - fontSize: 14-24
+   - fontWeight: '400'-'700'
+   - color: '#333', '#666', '#999'
+
+4. Color Palette:
+   - Primary: #00a680 (Teal green)
+   - White: #fff
+   - Dark Text: #333
+   - Gray Text: #666, #999
+   - Light Gray: #f5f5f5, #eee
+   - Error: #ff4444
+   - Star: #FFD700
+
+5. Spacing:
+   - Padding: 8, 12, 16, 20, 24
+   - Margin: 8, 12, 16, 20
+   - Gap: Using marginRight, marginBottom
+
+6. Border Radius:
+   - Small: 8
+   - Medium: 12
+   - Large: 16
+   - Circular: 50 or width/2
+
+================================================================================
+STATE MANAGEMENT
+================================================================================
+
+METHOD: React Hooks
+
+HOOKS USED:
+1. useState
+   - Local component state
+   - Form inputs
+   - UI toggles
+   - Example: const [searchText, setSearchText] = useState('')
+
+2. useEffect
+   - Side effects
+   - API calls
+   - Data fetching
+   - Example: useEffect(() => { fetchData() }, [])
+
+3. useSafeAreaInsets (from library)
+   - Get safe area dimensions
+   - Handle notches and system UI
+   - Example: const insets = useSafeAreaInsets()
+
+NO GLOBAL STATE MANAGEMENT:
+- No Redux
+- No Context API (currently)
+- Each screen manages its own state
+- State passed via navigation params
+
+================================================================================
+API INTEGRATION
+================================================================================
+
+CONFIGURATION:
+const API_URL = 'http://localhost:5000'
+
+HTTP CLIENT: Fetch API (built-in)
+
+REQUEST PATTERNS:
+
+1. GET Request:
+```javascript
+const response = await fetch(`${API_URL}/api/hotels`);
+const data = await response.json();
+```
+
+2. POST Request:
+```javascript
+const response = await fetch(`${API_URL}/api/auth/login`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ email, password }),
+});
+const data = await response.json();
+```
+
+ERROR HANDLING:
+- Try-catch blocks
+- Fallback to local data
+- User-friendly error messages
+- Loading states
+
+RESPONSE HANDLING:
+- Check data.status === 'success'
+- Extract data from response
+- Update component state
+- Navigate on success
+
+================================================================================
+IMAGE HANDLING
+================================================================================
+
+IMAGE SOURCES:
+1. Remote URLs (Unsplash):
+   - https://images.unsplash.com/...
+   - Used for hotels, destinations, experiences
+   
+2. Usage:
+   <Image source={{ uri: imageUrl }} style={styles.image} />
+
+IMAGE OPTIMIZATION:
+- Width parameter in URLs (w=400, w=800)
+- Appropriate sizes for different use cases
+- Lazy loading with FlatList
+
+IMAGE COMPONENTS:
+- <Image /> - Standard images
+- <ImageBackground /> - Background images with content overlay
+
+================================================================================
+USER EXPERIENCE FEATURES
+================================================================================
+
+1. LOADING STATES:
+   - ActivityIndicator during API calls
+   - Prevents multiple submissions
+   - User feedback
+
+2. ERROR HANDLING:
+   - Graceful degradation
+   - Fallback to local data
+   - Error messages
+
+3. NAVIGATION FEEDBACK:
+   - Screen transitions
+   - Highlighting active tab
+   - Back button support
+
+4. TOUCH FEEDBACK:
+   - TouchableOpacity with opacity change
+   - Visual confirmation of taps
+
+5. SCROLLING:
+   - ScrollView for long content
+   - FlatList for efficient lists
+   - Horizontal scrolling for galleries
+
+6. MODALS:
+   - Guest selection modal
+   - Date pickers
+   - Confirmation dialogs
+
+7. FAVORITES:
+   - Toggle favorite hotels
+   - Visual heart icon
+   - Local state persistence
+
+================================================================================
+RESPONSIVE DESIGN
+================================================================================
+
+SCREEN DIMENSIONS:
+const { width, height } = Dimensions.get('window')
+
+RESPONSIVE TECHNIQUES:
+1. Percentage-based widths
+2. Dynamic card sizing
+3. Flexible layouts
+4. Safe area handling
+
+PLATFORM DIFFERENCES:
+- iOS vs Android styling
+- Platform-specific code with Platform.OS
+- Different shadow properties
+
+================================================================================
+DEVELOPMENT WORKFLOW
+================================================================================
+
+1. START DEVELOPMENT SERVER:
+   npm start
+   or
+   expo start
+
+2. RUN ON DEVICE:
+   - Scan QR code with Expo Go app (iOS/Android)
+   - Press 'i' for iOS simulator
+   - Press 'a' for Android emulator
+   - Press 'w' for web browser
+
+3. HOT RELOAD:
+   - Automatic reload on save
+   - Fast refresh for component changes
+
+4. DEBUGGING:
+   - React Native Debugger
+   - Console.log statements
+   - Chrome DevTools (press 'd' in app)
+
+================================================================================
+FOLDER STRUCTURE BEST PRACTICES
+================================================================================
+
+CURRENT STRUCTURE:
+Frontend/
+├── App.js                    # Root component
+├── index.js                  # App registration
+├── app.json                  # Expo config
+├── package.json              # Dependencies
+├── assets/                   # Static files
+├── navigation/               # Navigation setup
+│   └── AppNavigator.js
+└── screens/                  # Screen components
+    └── [All screen files]
+
+FOLLOWS:
+- Separation of concerns
+- Clear component organization
+- Easy navigation finding
+- Scalable structure
+
+================================================================================
+FUTURE IMPROVEMENTS
+================================================================================
+
+1. STATE MANAGEMENT:
+   - Add Redux or Context API
+   - Centralized user state
+   - Persistent authentication
+
+2. OFFLINE SUPPORT:
+   - AsyncStorage for local data
+   - Cache API responses
+   - Offline-first approach
+
+3. PERFORMANCE:
+   - Image caching
+   - Memoization
+   - Virtual lists
+
+4. TESTING:
+   - Unit tests (Jest)
+   - Component tests (React Native Testing Library)
+   - E2E tests (Detox)
+
+5. FEATURES:
+   - Push notifications
+   - Deep linking
+   - Share functionality
+   - Payment integration
+
+================================================================================

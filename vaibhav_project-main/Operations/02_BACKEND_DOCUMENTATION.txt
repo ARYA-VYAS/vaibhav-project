@@ -1,0 +1,410 @@
+================================================================================
+BACKEND DOCUMENTATION - FLASK REST API
+================================================================================
+File: Backend/app.py
+Framework: Flask 3.1.0
+Port: 5000
+Host: 0.0.0.0 (accepts connections from any IP)
+
+================================================================================
+DEPENDENCIES & LIBRARIES
+================================================================================
+
+1. Flask (3.1.0)
+   - Purpose: Web framework for building REST API
+   - Usage: Create routes, handle HTTP requests, return JSON responses
+   - Import: from flask import Flask, jsonify, request
+
+2. flask-cors (5.0.0)
+   - Purpose: Handle Cross-Origin Resource Sharing
+   - Usage: Allow frontend (different origin) to access API
+   - Import: from flask_cors import CORS
+   - Configuration: CORS(app) enables CORS for all routes
+
+3. python-dotenv (1.0.1)
+   - Purpose: Load environment variables from .env file
+   - Usage: Store sensitive configuration (not currently used in code)
+   - Import: Not explicitly imported but available
+
+4. json (built-in)
+   - Purpose: JSON data handling
+   - Usage: Parse and serialize JSON data
+   - Import: import json
+
+================================================================================
+APPLICATION INITIALIZATION
+================================================================================
+
+app = Flask(__name__)
+CORS(app)
+
+- Creates Flask application instance
+- Enables CORS for all routes and origins
+- Allows requests from React Native frontend
+
+================================================================================
+DATA STORAGE (IN-MEMORY)
+================================================================================
+
+1. HOTELS_DATA (List of dictionaries)
+   - Contains 5 sample hotels
+   - Fields: id, name, rating, reviews, location, price, pricePerNight, 
+             description, amenities, images
+   - Hotels: Oriental Jade Hotel, Bespoke Trendy Hotel, Lotte Hotel,
+             Taj Palace Mumbai, Beach Resort Goa
+
+2. EXPERIENCES_DATA (List of dictionaries)
+   - Contains 3 sample experiences
+   - Fields: id, rank, city, title, rating, reviews, price
+   - Experiences: Mexico City Balloon Flight, Rome Colosseum Tour,
+                  Goa Sunset Cruise
+
+3. USERS_DB (Dictionary)
+   - In-memory user storage
+   - Key: email (lowercase)
+   - Value: {email, password, name, avatar}
+   - Starts empty, populated during registration
+
+================================================================================
+API ENDPOINTS
+================================================================================
+
+1. HOME ENDPOINT
+   Route: GET /
+   Purpose: API information and health check
+   Returns: Welcome message, status, available endpoints
+   Response Format:
+   {
+       "message": "Welcome to Travel Agency API",
+       "status": "success",
+       "endpoints": {
+           "search": "/api/search?q=<query>",
+           "hotels": "/api/hotels",
+           "experiences": "/api/experiences",
+           "auth": "/api/auth/login, /api/auth/register"
+       }
+   }
+
+2. HEALTH CHECK
+   Route: GET /api/health
+   Purpose: Check if API is running
+   Returns: Health status
+   Response Format:
+   {
+       "status": "healthy",
+       "service": "Travel Agency Backend"
+   }
+
+3. SEARCH ENDPOINT
+   Route: GET /api/search
+   Purpose: Search hotels and experiences
+   
+   Query Parameters:
+   - q (required): Search query string
+   - category (optional): 'all', 'hotels', 'experiences' (default: 'all')
+   - min_price (optional): Minimum price filter (default: 0)
+   - max_price (optional): Maximum price filter (default: 100000)
+   - min_rating (optional): Minimum rating filter (default: 0)
+   
+   Search Logic:
+   - Searches in hotel name, location, description
+   - Searches in experience title, city
+   - Case-insensitive search
+   - Filters by price range and rating
+   
+   Response Format:
+   {
+       "status": "success",
+       "results": {
+           "hotels": [...],
+           "experiences": [...]
+       },
+       "total_hotels": 3,
+       "total_experiences": 1,
+       "query": "hanoi"
+   }
+
+4. GET ALL HOTELS
+   Route: GET /api/hotels
+   Purpose: Retrieve list of hotels with filtering and sorting
+   
+   Query Parameters:
+   - location (optional): Filter by location
+   - sort (optional): 'rating', 'price', 'reviews' (default: 'rating')
+   
+   Sorting Logic:
+   - rating: High to low
+   - price: Low to high
+   - reviews: Most reviewed first
+   
+   Response Format:
+   {
+       "status": "success",
+       "hotels": [...],
+       "total": 5
+   }
+
+5. GET HOTEL BY ID
+   Route: GET /api/hotels/<hotel_id>
+   Purpose: Retrieve specific hotel details
+   
+   Parameters:
+   - hotel_id: Hotel identifier (path parameter)
+   
+   Response Format (Success):
+   {
+       "status": "success",
+       "hotel": {...}
+   }
+   
+   Response Format (Not Found):
+   {
+       "status": "error",
+       "message": "Hotel not found"
+   }
+   Status Code: 404
+
+6. GET EXPERIENCES
+   Route: GET /api/experiences
+   Purpose: Retrieve travel experiences
+   
+   Query Parameters:
+   - city (optional): Filter by city
+   
+   Response Format:
+   {
+       "status": "success",
+       "experiences": [...],
+       "total": 3
+   }
+
+7. USER REGISTRATION
+   Route: POST /api/auth/register
+   Purpose: Register new user
+   
+   Request Body (JSON):
+   {
+       "email": "user@example.com",
+       "password": "password123",
+       "name": "John Doe"
+   }
+   
+   Validation:
+   - All fields required
+   - Email must be unique
+   - Email converted to lowercase
+   
+   Response Format (Success):
+   {
+       "status": "success",
+       "message": "User registered successfully",
+       "user": {
+           "email": "user@example.com",
+           "name": "John Doe",
+           "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"
+       }
+   }
+   
+   Response Format (Error):
+   {
+       "status": "error",
+       "message": "User already exists"
+   }
+   Status Code: 400
+
+8. USER LOGIN
+   Route: POST /api/auth/login
+   Purpose: Authenticate user
+   
+   Request Body (JSON):
+   {
+       "email": "user@example.com",
+       "password": "password123"
+   }
+   
+   Validation:
+   - Email and password required
+   - Email converted to lowercase
+   - Password must match stored password
+   
+   Response Format (Success):
+   {
+       "status": "success",
+       "message": "Login successful",
+       "user": {
+           "email": "user@example.com",
+           "name": "John Doe",
+           "avatar": "https://..."
+       }
+   }
+   
+   Response Format (Error):
+   {
+       "status": "error",
+       "message": "Invalid credentials"
+   }
+   Status Code: 401
+
+9. GET QUOTE
+   Route: POST /api/quote
+   Purpose: Generate travel quote
+   
+   Request Body (JSON):
+   {
+       "destination": "Goa, India",
+       "checkIn": "2026-02-01",
+       "checkOut": "2026-02-05",
+       "guests": 2
+   }
+   
+   Price Calculation:
+   - Base Price: ₹5,000
+   - Per Guest: ₹1,500
+   - Tax Rate: 18%
+   - Total = (Base + (Guests × Per Guest)) × 1.18
+   
+   Response Format:
+   {
+       "status": "success",
+       "quote": {
+           "destination": "Goa, India",
+           "checkIn": "2026-02-01",
+           "checkOut": "2026-02-05",
+           "guests": 2,
+           "estimatedPrice": "₹8,000",
+           "priceBreakdown": {
+               "basePrice": "₹5,000",
+               "guestCharges": "₹3,000",
+               "taxes": "₹1,440",
+               "total": "₹9,440"
+           }
+       }
+   }
+
+================================================================================
+SERVER CONFIGURATION
+================================================================================
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)
+
+- debug=True: Enables debug mode with auto-reload
+- host='0.0.0.0': Accepts connections from any IP address
+- port=5000: Runs on port 5000
+
+================================================================================
+SECURITY CONSIDERATIONS (CURRENT IMPLEMENTATION)
+================================================================================
+
+WARNING: Current implementation has security issues for production:
+
+1. PASSWORD STORAGE
+   - Passwords stored in plain text
+   - MUST implement password hashing (bcrypt/argon2)
+
+2. AUTHENTICATION
+   - No token-based authentication
+   - Should implement JWT tokens
+   - No session management
+
+3. CORS
+   - CORS enabled for all origins
+   - Should restrict to specific frontend domain in production
+
+4. DATA VALIDATION
+   - Minimal input validation
+   - Vulnerable to injection attacks
+   - Should add comprehensive validation
+
+5. ERROR HANDLING
+   - Some endpoints lack error handling
+   - Should implement try-catch blocks
+
+6. DATABASE
+   - In-memory storage (data lost on restart)
+   - No data persistence
+   - Need proper database (PostgreSQL/MongoDB)
+
+================================================================================
+COMMON HTTP STATUS CODES USED
+================================================================================
+
+200 OK: Successful GET/POST requests
+400 Bad Request: Invalid input data
+401 Unauthorized: Invalid credentials
+404 Not Found: Resource not found
+500 Internal Server Error: Server errors (not explicitly handled)
+
+================================================================================
+DATA FLOW EXAMPLES
+================================================================================
+
+EXAMPLE 1: User Registration
+1. Frontend sends POST to /api/auth/register with user data
+2. Backend validates data (email, password, name)
+3. Backend checks if email already exists
+4. If new, creates user object and stores in users_db
+5. Returns success response with user data
+6. Frontend stores user info and navigates to home
+
+EXAMPLE 2: Hotel Search
+1. Frontend sends GET to /api/search?q=hanoi
+2. Backend searches hotels_data for matching hotels
+3. Filters by name, location, description
+4. Applies additional filters (price, rating)
+5. Returns filtered results
+6. Frontend displays hotel cards
+
+EXAMPLE 3: Get Quote
+1. Frontend sends POST to /api/quote with trip details
+2. Backend calculates price based on guests
+3. Computes base price + guest charges + taxes
+4. Returns detailed price breakdown
+5. Frontend displays quote to user
+
+================================================================================
+TESTING THE BACKEND
+================================================================================
+
+METHOD 1: Using Browser
+- Open http://localhost:5000 for home endpoint
+- Open http://localhost:5000/api/health for health check
+- GET endpoints can be tested directly in browser
+
+METHOD 2: Using Postman/Thunder Client
+- Create requests for each endpoint
+- Test POST endpoints with JSON body
+- Verify response status and data
+
+METHOD 3: Using curl (Command Line)
+curl http://localhost:5000/api/health
+curl http://localhost:5000/api/hotels
+curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"pass","name":"Test User"}'
+
+================================================================================
+BACKEND STARTUP PROCEDURE
+================================================================================
+
+1. Navigate to Backend directory:
+   cd Backend
+
+2. Activate virtual environment (if using):
+   .venv\Scripts\Activate.ps1 (Windows PowerShell)
+   source .venv/bin/activate (Mac/Linux)
+
+3. Install dependencies (first time only):
+   pip install -r requirements.txt
+
+4. Run the Flask application:
+   python app.py
+
+5. Verify server is running:
+   - Should see "Running on http://0.0.0.0:5000"
+   - Test with http://localhost:5000
+
+6. Stop server:
+   - Press Ctrl+C in terminal
+
+================================================================================

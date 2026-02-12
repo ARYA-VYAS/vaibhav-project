@@ -1,0 +1,796 @@
+================================================================================
+PROJECT METHODS & ALGORITHMS REFERENCE
+================================================================================
+Detailed explanation of key methods, algorithms, and logic used in the project
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. Backend Methods
+2. Frontend Methods
+3. Search Algorithms
+4. Sorting Algorithms
+5. Data Filtering Methods
+6. Price Calculation Methods
+7. State Management Methods
+8. Navigation Methods
+
+================================================================================
+1. BACKEND METHODS (Flask)
+================================================================================
+
+METHOD: jsonify()
+─────────────────
+Purpose: Convert Python dict/list to JSON HTTP response
+Location: Flask library
+Signature: jsonify(data) -> Response
+
+Example:
+  data = {'status': 'success', 'message': 'Hello'}
+  return jsonify(data)
+  # Returns: Response with JSON content-type and serialized data
+
+Usage in Project:
+  - All API endpoints use jsonify for responses
+  - Automatically sets Content-Type: application/json
+  - Handles serialization of Python objects
+
+METHOD: request.get_json()
+──────────────────────────
+Purpose: Parse incoming JSON request body
+Location: Flask request object
+Signature: request.get_json() -> dict | None
+
+Example:
+  @app.route('/api/endpoint', methods=['POST'])
+  def endpoint():
+      data = request.get_json()
+      email = data.get('email')
+      # Use the data
+
+Usage in Project:
+  - Login endpoint: Get email and password
+  - Register endpoint: Get user details
+  - Quote endpoint: Get trip details
+
+METHOD: request.args.get()
+──────────────────────────
+Purpose: Get query string parameters from URL
+Location: Flask request object
+Signature: request.args.get(key, default=None, type=str) -> value
+
+Example:
+  # URL: /api/search?q=hotel&min_price=5000
+  query = request.args.get('q', '')  # 'hotel'
+  min_price = request.args.get('min_price', 0, type=int)  # 5000
+
+Usage in Project:
+  - Search: Get query, category, filters
+  - Hotels: Get location, sort parameters
+  - Experiences: Get city filter
+
+METHOD: List Comprehension (Python)
+────────────────────────────────────
+Purpose: Filter and transform lists in one line
+Syntax: [expression for item in iterable if condition]
+
+Example 1 - Filter by location:
+  filtered = [h for h in hotels_data if 'hanoi' in h['location'].lower()]
+
+Example 2 - Extract IDs:
+  ids = [hotel['id'] for hotel in hotels_data]
+
+Example 3 - Filter with multiple conditions:
+  results = [h for h in hotels_data 
+             if h['price'] >= min_price and h['price'] <= max_price]
+
+Usage in Project:
+  - Search function: Filter hotels by query
+  - Get hotels: Filter by location
+  - Get experiences: Filter by city
+
+METHOD: list.sort() with key parameter
+───────────────────────────────────────
+Purpose: Sort list in-place using custom key
+Syntax: list.sort(key=lambda x: x[field], reverse=False)
+
+Example 1 - Sort by rating (high to low):
+  hotels.sort(key=lambda x: x['rating'], reverse=True)
+
+Example 2 - Sort by price (low to high):
+  hotels.sort(key=lambda x: x['pricePerNight'])
+
+Example 3 - Sort by reviews (high to low):
+  hotels.sort(key=lambda x: x['reviews'], reverse=True)
+
+How it works:
+  - key function extracts comparison value
+  - lambda creates anonymous function
+  - reverse=True for descending order
+
+Usage in Project:
+  - get_hotels: Sort by rating/price/reviews
+  - Search results can be sorted
+
+METHOD: next() with generator
+──────────────────────────────
+Purpose: Get first matching item from iterable
+Syntax: next((item for item in iterable if condition), default)
+
+Example:
+  hotel = next((h for h in hotels_data if h['id'] == '1'), None)
+  # Returns first hotel with id='1', or None if not found
+
+How it works:
+  1. Generator expression finds matching items
+  2. next() returns first match
+  3. Returns default if no match
+
+Usage in Project:
+  - get_hotel(hotel_id): Find hotel by ID
+
+METHOD: String lower() and 'in' operator
+─────────────────────────────────────────
+Purpose: Case-insensitive string matching
+Syntax: substring.lower() in string.lower()
+
+Example:
+  query = 'Hanoi'
+  location = 'HANOI, Vietnam'
+  if query.lower() in location.lower():  # True
+      # Match found
+
+Why needed:
+  - User might type "hanoi", "Hanoi", or "HANOI"
+  - Data might have different casing
+  - Makes search user-friendly
+
+Usage in Project:
+  - Search: Match query in name, location, description
+  - Filter hotels by location
+  - Filter experiences by city
+
+================================================================================
+2. FRONTEND METHODS (React/JavaScript)
+================================================================================
+
+METHOD: useState Hook
+─────────────────────
+Purpose: Add state to functional components
+Syntax: const [value, setValue] = useState(initialValue)
+
+Example 1 - Simple state:
+  const [count, setCount] = useState(0);
+  setCount(count + 1);  // Update state
+
+Example 2 - Object state:
+  const [user, setUser] = useState({ name: '', email: '' });
+  setUser({ ...user, name: 'John' });  // Update one field
+
+Example 3 - Array state:
+  const [items, setItems] = useState([]);
+  setItems([...items, newItem]);  // Add item
+
+How it works:
+  - Returns current value and setter function
+  - Re-renders component when state changes
+  - Preserves state between renders
+
+Usage in Project:
+  - searchQuery, searchResults in SearchScreen
+  - favorites, isLoading states
+  - Form inputs (email, password, etc.)
+
+METHOD: useEffect Hook
+──────────────────────
+Purpose: Perform side effects in components
+Syntax: useEffect(() => { /* effect */ }, [dependencies])
+
+Example 1 - Run once on mount:
+  useEffect(() => {
+    fetchData();
+  }, []);  // Empty array = run once
+
+Example 2 - Run when value changes:
+  useEffect(() => {
+    searchHotels(query);
+  }, [query]);  // Run when query changes
+
+Example 3 - Cleanup:
+  useEffect(() => {
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);  // Cleanup
+  }, []);
+
+Usage in Project:
+  - Fetch data on component mount
+  - Search when query changes
+  - Subscribe to events
+
+METHOD: Fetch API
+─────────────────
+Purpose: Make HTTP requests
+Syntax: fetch(url, options) -> Promise<Response>
+
+Example 1 - GET request:
+  const response = await fetch('http://localhost:5000/api/hotels');
+  const data = await response.json();
+
+Example 2 - POST request:
+  const response = await fetch('http://localhost:5000/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await response.json();
+
+Example 3 - Error handling:
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Network error');
+    const data = await response.json();
+  } catch (error) {
+    console.error('Fetch failed:', error);
+  }
+
+Returns:
+  - Promise that resolves to Response object
+  - Call .json() to parse JSON body
+  - .ok property indicates success (200-299)
+
+Usage in Project:
+  - Search hotels
+  - Login/register
+  - Get quotes
+  - Fetch hotel details
+
+METHOD: Array.map()
+───────────────────
+Purpose: Transform array elements
+Syntax: array.map(item => transformation)
+
+Example 1 - Extract names:
+  const names = hotels.map(h => h.name);
+  // ['Hotel A', 'Hotel B', 'Hotel C']
+
+Example 2 - Render components:
+  const cards = hotels.map(hotel => (
+    <HotelCard key={hotel.id} hotel={hotel} />
+  ));
+
+Example 3 - Transform data:
+  const mapped = hotels.map(h => ({
+    ...h,
+    price: h.pricePerNight,
+    isFavorite: favorites[h.id] || false
+  }));
+
+Usage in Project:
+  - Map backend data to frontend format
+  - Render lists of components
+  - Transform API responses
+
+METHOD: Array.filter()
+──────────────────────
+Purpose: Filter array elements
+Syntax: array.filter(item => condition)
+
+Example 1 - Filter by price:
+  const affordable = hotels.filter(h => h.price < 10000);
+
+Example 2 - Filter by rating:
+  const topRated = hotels.filter(h => h.rating >= 4.5);
+
+Example 3 - Search filter:
+  const results = hotels.filter(h =>
+    h.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+Returns:
+  - New array with elements that pass test
+  - Original array unchanged
+
+Usage in Project:
+  - Local search filtering
+  - Filter results by criteria
+  - Fallback when API fails
+
+METHOD: Object Spread Operator
+───────────────────────────────
+Purpose: Copy and merge objects
+Syntax: { ...object, newField: value }
+
+Example 1 - Copy object:
+  const copy = { ...original };
+
+Example 2 - Update one field:
+  const updated = { ...user, name: 'John' };
+
+Example 3 - Merge objects:
+  const merged = { ...defaults, ...userSettings };
+
+Example 4 - Toggle in object:
+  const newFavorites = {
+    ...favorites,
+    [hotelId]: !favorites[hotelId]
+  };
+
+Usage in Project:
+  - Update state immutably
+  - Toggle favorites
+  - Merge hotel data with props
+
+METHOD: Navigation (React Navigation)
+──────────────────────────────────────
+Purpose: Navigate between screens
+Available via: navigation prop or useNavigation hook
+
+Example 1 - Navigate to screen:
+  navigation.navigate('HotelDetail', { hotel: hotelData });
+
+Example 2 - Go back:
+  navigation.goBack();
+
+Example 3 - Reset navigation:
+  navigation.reset({
+    index: 0,
+    routes: [{ name: 'Home' }],
+  });
+
+Parameters:
+  - Screen name (string)
+  - Params object (optional)
+
+Usage in Project:
+  - Navigate from home to search
+  - Navigate to hotel details
+  - Navigate after login
+  - Back navigation
+
+METHOD: StyleSheet.create()
+────────────────────────────
+Purpose: Create optimized styles
+Syntax: StyleSheet.create({ styleName: { prop: value } })
+
+Example:
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: '#fff',
+      padding: 16,
+    },
+    text: {
+      fontSize: 16,
+      color: '#333',
+    },
+  });
+
+  <View style={styles.container}>
+    <Text style={styles.text}>Hello</Text>
+  </View>
+
+Benefits:
+  - Validates styles
+  - Performance optimization
+  - Type checking
+
+Usage in Project:
+  - All screen styling
+  - Component styles
+  - Consistent design system
+
+================================================================================
+3. SEARCH ALGORITHMS
+================================================================================
+
+ALGORITHM: Multi-Field Text Search
+───────────────────────────────────
+Purpose: Search across multiple fields with partial matching
+
+Implementation (Backend):
+def search():
+    query = request.args.get('q', '').lower()
+    results = {'hotels': [], 'experiences': []}
+    
+    # Search hotels
+    for hotel in hotels_data:
+        if (query in hotel['name'].lower() or 
+            query in hotel['location'].lower() or
+            query in hotel.get('description', '').lower()):
+            results['hotels'].append(hotel)
+    
+    # Search experiences
+    for exp in experiences_data:
+        if (query in exp['title'].lower() or 
+            query in exp['city'].lower()):
+            results['experiences'].append(exp)
+    
+    return jsonify(results)
+
+Algorithm Steps:
+1. Convert search query to lowercase
+2. Iterate through each hotel
+3. Check if query appears in:
+   - Hotel name
+   - Location
+   - Description
+4. If match found, add to results
+5. Repeat for experiences
+6. Return combined results
+
+Time Complexity: O(n × m)
+  - n = number of hotels
+  - m = average length of text fields
+
+Space Complexity: O(k)
+  - k = number of matching results
+
+Improvements Possible:
+  - Use database full-text search (PostgreSQL, Elasticsearch)
+  - Implement fuzzy matching (Levenshtein distance)
+  - Add search ranking/scoring
+  - Cache frequent searches
+
+ALGORITHM: Filtered Search
+───────────────────────────
+Purpose: Search with multiple filter criteria
+
+Implementation:
+def search():
+    query = request.args.get('q', '').lower()
+    min_price = request.args.get('min_price', 0, type=int)
+    max_price = request.args.get('max_price', 100000, type=int)
+    min_rating = request.args.get('min_rating', 0, type=float)
+    
+    results = []
+    for hotel in hotels_data:
+        # Text match
+        text_match = (query in hotel['name'].lower() or 
+                     query in hotel['location'].lower())
+        
+        # Filter conditions
+        price_match = (hotel['pricePerNight'] >= min_price and 
+                      hotel['pricePerNight'] <= max_price)
+        rating_match = hotel['rating'] >= min_rating
+        
+        # All conditions must be true
+        if text_match and price_match and rating_match:
+            results.append(hotel)
+    
+    return jsonify({'hotels': results})
+
+Algorithm Steps:
+1. Extract all filter parameters
+2. For each hotel:
+   a. Check text match (OR condition)
+   b. Check price range (AND condition)
+   c. Check rating threshold (AND condition)
+   d. If all pass, include in results
+3. Return filtered results
+
+Time Complexity: O(n)
+  - n = number of hotels
+  - Each check is O(1)
+
+Space Complexity: O(k)
+  - k = number of results
+
+================================================================================
+4. SORTING ALGORITHMS
+================================================================================
+
+ALGORITHM: Multi-Criteria Sorting
+──────────────────────────────────
+Purpose: Sort hotels by different criteria
+
+Implementation:
+def get_hotels():
+    sort_by = request.args.get('sort', 'rating')
+    filtered_hotels = hotels_data.copy()
+    
+    if sort_by == 'rating':
+        filtered_hotels.sort(key=lambda x: x['rating'], reverse=True)
+    elif sort_by == 'price':
+        filtered_hotels.sort(key=lambda x: x['pricePerNight'])
+    elif sort_by == 'reviews':
+        filtered_hotels.sort(key=lambda x: x['reviews'], reverse=True)
+    
+    return jsonify({'hotels': filtered_hotels})
+
+How Python sort() works:
+1. Uses Timsort algorithm (hybrid of merge sort and insertion sort)
+2. key parameter extracts comparison value
+3. reverse=True for descending order
+4. Stable sort (preserves relative order of equal elements)
+
+Time Complexity: O(n log n)
+  - Timsort best case: O(n) for nearly sorted
+  - Average/worst: O(n log n)
+
+Space Complexity: O(n)
+  - Timsort uses temporary storage
+
+Sort Options:
+- rating: High to low (best first)
+- price: Low to high (cheapest first)
+- reviews: Most reviewed first (popular)
+
+================================================================================
+5. DATA FILTERING METHODS
+================================================================================
+
+METHOD: Location Filter
+───────────────────────
+Purpose: Filter hotels by location
+
+Implementation:
+location = request.args.get('location', '').lower()
+if location:
+    filtered = [h for h in hotels if location in h['location'].lower()]
+else:
+    filtered = hotels
+
+How it works:
+1. Get location parameter (optional)
+2. If provided, filter hotels
+3. Use case-insensitive substring match
+4. Return filtered or full list
+
+METHOD: Price Range Filter
+───────────────────────────
+Purpose: Filter by min/max price
+
+Implementation:
+min_price = request.args.get('min_price', 0, type=int)
+max_price = request.args.get('max_price', 100000, type=int)
+
+filtered = [h for h in hotels 
+            if h['pricePerNight'] >= min_price and 
+               h['pricePerNight'] <= max_price]
+
+How it works:
+1. Get min and max price (with defaults)
+2. Filter hotels in range
+3. Inclusive of boundaries
+
+METHOD: Rating Filter
+─────────────────────
+Purpose: Filter by minimum rating
+
+Implementation:
+min_rating = request.args.get('min_rating', 0, type=float)
+filtered = [h for h in hotels if h['rating'] >= min_rating]
+
+How it works:
+1. Get minimum rating threshold
+2. Include hotels at or above threshold
+3. Default 0 includes all
+
+================================================================================
+6. PRICE CALCULATION METHODS
+================================================================================
+
+METHOD: Quote Price Calculation
+────────────────────────────────
+Purpose: Calculate travel quote with breakdown
+
+Implementation:
+def get_quote():
+    data = request.get_json()
+    guests = data.get('guests', 1)
+    
+    # Pricing constants
+    BASE_PRICE = 5000
+    PRICE_PER_GUEST = 1500
+    TAX_RATE = 0.18
+    
+    # Calculate subtotal
+    subtotal = BASE_PRICE + (guests * PRICE_PER_GUEST)
+    
+    # Calculate tax
+    tax = int(subtotal * TAX_RATE)
+    
+    # Calculate total
+    total = int(subtotal * (1 + TAX_RATE))
+    
+    return jsonify({
+        'quote': {
+            'estimatedPrice': f'₹{subtotal:,}',
+            'priceBreakdown': {
+                'basePrice': f'₹{BASE_PRICE:,}',
+                'guestCharges': f'₹{guests * PRICE_PER_GUEST:,}',
+                'taxes': f'₹{tax:,}',
+                'total': f'₹{total:,}'
+            }
+        }
+    })
+
+Formula:
+  Subtotal = Base + (Guests × Per Guest Rate)
+  Tax = Subtotal × Tax Rate
+  Total = Subtotal + Tax
+
+Example (2 guests):
+  Base = ₹5,000
+  Guest Charges = 2 × ₹1,500 = ₹3,000
+  Subtotal = ₹5,000 + ₹3,000 = ₹8,000
+  Tax (18%) = ₹8,000 × 0.18 = ₹1,440
+  Total = ₹8,000 + ₹1,440 = ₹9,440
+
+METHOD: Price Formatting
+────────────────────────
+Purpose: Format numbers as currency
+
+Implementation (JavaScript):
+const formatPrice = (price) => {
+  return '₹' + price.toLocaleString('en-IN');
+};
+
+Examples:
+  formatPrice(8500)  → '₹8,500'
+  formatPrice(150000) → '₹1,50,000'
+
+Implementation (Python):
+f'₹{price:,}'
+
+Examples:
+  f'₹{8500:,}'  → '₹8,500'
+  f'₹{150000:,}' → '₹150,000'
+
+================================================================================
+7. STATE MANAGEMENT METHODS
+================================================================================
+
+METHOD: Toggle Favorite
+────────────────────────
+Purpose: Add/remove hotel from favorites
+
+Implementation:
+const [favorites, setFavorites] = useState({});
+
+const toggleFavorite = (hotelId) => {
+  setFavorites(prev => ({
+    ...prev,
+    [hotelId]: !prev[hotelId]
+  }));
+};
+
+How it works:
+1. favorites = { '1': true, '2': false, '3': true }
+2. Click hotel '2'
+3. Create new object with all previous favorites
+4. Toggle the specific hotel ID
+5. Result: { '1': true, '2': true, '3': true }
+
+Why spread operator:
+- React needs new object reference to detect change
+- Directly mutating state won't trigger re-render
+- Spread creates shallow copy with updates
+
+METHOD: Update Form Field
+──────────────────────────
+Purpose: Update single field in form state
+
+Implementation:
+const [formData, setFormData] = useState({
+  email: '',
+  password: '',
+  name: ''
+});
+
+const updateField = (field, value) => {
+  setFormData(prev => ({
+    ...prev,
+    [field]: value
+  }));
+};
+
+// Usage:
+updateField('email', 'user@example.com');
+
+METHOD: Loading State Management
+─────────────────────────────────
+Purpose: Show loading during async operations
+
+Implementation:
+const [isLoading, setIsLoading] = useState(false);
+
+const fetchData = async () => {
+  setIsLoading(true);
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    setResults(data);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setIsLoading(false);  // Always runs
+  }
+};
+
+Pattern:
+1. Set loading = true before async operation
+2. Perform operation
+3. Set loading = false after completion
+4. Use finally to ensure it always resets
+
+Usage in UI:
+{isLoading ? <ActivityIndicator /> : <Results />}
+
+================================================================================
+8. NAVIGATION METHODS
+================================================================================
+
+METHOD: Navigate with Parameters
+─────────────────────────────────
+Purpose: Pass data between screens
+
+Implementation:
+// Navigate to detail screen
+navigation.navigate('HotelDetail', {
+  hotel: {
+    id: '1',
+    name: 'Hotel Name',
+    price: 8500,
+    images: [...]
+  }
+});
+
+// Receive in detail screen
+const HotelDetailScreen = ({ route }) => {
+  const { hotel } = route.params;
+  // Use hotel data
+};
+
+METHOD: Conditional Navigation
+───────────────────────────────
+Purpose: Navigate based on conditions
+
+Implementation:
+const handleLogin = async () => {
+  const response = await fetch(url, options);
+  const data = await response.json();
+  
+  if (data.status === 'success') {
+    setUser(data.user);
+    navigation.navigate('MainTabs');
+  } else {
+    Alert.alert('Error', data.message);
+  }
+};
+
+METHOD: Back Navigation
+───────────────────────
+Purpose: Return to previous screen
+
+Implementation:
+<TouchableOpacity onPress={() => navigation.goBack()}>
+  <Ionicons name="arrow-back" size={24} />
+</TouchableOpacity>
+
+================================================================================
+ALGORITHM COMPLEXITY SUMMARY
+================================================================================
+
+Search Operations:
+- Text search: O(n × m) - n items, m text length
+- Filtered search: O(n)
+- Search with sort: O(n log n)
+
+Sorting Operations:
+- Sort by any field: O(n log n)
+
+Filtering Operations:
+- Single filter: O(n)
+- Multiple filters: O(n)
+
+Data Access:
+- Find by ID: O(n) linear search
+- Get all: O(1)
+
+State Updates:
+- Toggle favorite: O(1)
+- Update form field: O(1)
+- Update array: O(n)
+
+================================================================================

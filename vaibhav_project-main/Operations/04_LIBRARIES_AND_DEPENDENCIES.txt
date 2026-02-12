@@ -1,0 +1,654 @@
+================================================================================
+COMPLETE LIBRARIES & DEPENDENCIES REFERENCE
+================================================================================
+Project: Travel Agency Application
+Date: January 3, 2026
+
+================================================================================
+BACKEND LIBRARIES (Python/Flask)
+================================================================================
+
+1. FLASK - Version 3.1.0
+   -------------------------------------------------------------------------
+   Type: Web Framework
+   Purpose: Building REST API server
+   License: BSD-3-Clause
+   Documentation: https://flask.palletsprojects.com/
+   
+   Installation:
+   pip install Flask==3.1.0
+   
+   Key Features:
+   - Lightweight WSGI web application framework
+   - Routing and URL building
+   - Request/response handling
+   - JSON serialization/deserialization
+   - Template rendering (not used in this project)
+   - Development server with auto-reload
+   
+   Core Modules Used:
+   - flask.Flask: Main application class
+   - flask.jsonify: Convert Python dicts to JSON responses
+   - flask.request: Access incoming request data
+   
+   Usage in Project:
+   ```python
+   from flask import Flask, jsonify, request
+   app = Flask(__name__)
+   
+   @app.route('/api/endpoint')
+   def endpoint():
+       return jsonify({'key': 'value'})
+   ```
+   
+   Why This Version:
+   - Latest stable release
+   - Python 3.x compatibility
+   - Security updates included
+   - Active maintenance
+
+2. FLASK-CORS - Version 5.0.0
+   -------------------------------------------------------------------------
+   Type: Flask Extension
+   Purpose: Cross-Origin Resource Sharing (CORS) support
+   License: MIT
+   Documentation: https://flask-cors.readthedocs.io/
+   
+   Installation:
+   pip install flask-cors==5.0.0
+   
+   Key Features:
+   - Enable CORS for Flask routes
+   - Allow cross-domain requests
+   - Configurable origin restrictions
+   - Supports credentials
+   
+   Usage in Project:
+   ```python
+   from flask_cors import CORS
+   CORS(app)  # Enables CORS for all routes
+   ```
+   
+   Why Needed:
+   - Frontend (React Native) runs on different port/origin
+   - Browser security restricts cross-origin requests
+   - API must explicitly allow frontend access
+   
+   Configuration Options (not currently used):
+   - CORS(app, origins=['http://localhost:19006'])
+   - CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+3. PYTHON-DOTENV - Version 1.0.1
+   -------------------------------------------------------------------------
+   Type: Environment Variable Loader
+   Purpose: Load environment variables from .env file
+   License: BSD
+   Documentation: https://pypi.org/project/python-dotenv/
+   
+   Installation:
+   pip install python-dotenv==1.0.1
+   
+   Key Features:
+   - Read key-value pairs from .env file
+   - Set as environment variables
+   - Keep secrets out of code
+   - Different environments (dev, prod)
+   
+   Usage (typical):
+   ```python
+   from dotenv import load_dotenv
+   import os
+   
+   load_dotenv()
+   SECRET_KEY = os.getenv('SECRET_KEY')
+   DATABASE_URL = os.getenv('DATABASE_URL')
+   ```
+   
+   Not Currently Active:
+   - Installed but not imported in app.py
+   - Prepared for future configuration needs
+   
+   Future Use Cases:
+   - Database connection strings
+   - API keys
+   - Secret keys
+   - Environment-specific settings
+
+4. PYTHON STANDARD LIBRARY MODULES USED
+   -------------------------------------------------------------------------
+   
+   json:
+   - Purpose: JSON encoding/decoding
+   - Used for: Data serialization
+   - Import: import json
+   - Already included with Python
+   
+   Built-in Data Structures:
+   - dict: User database, hotel data
+   - list: Hotels array, experiences array
+   - str: String manipulation
+   - int/float: Numeric operations
+
+================================================================================
+FRONTEND LIBRARIES (React Native/JavaScript)
+================================================================================
+
+5. REACT - Version 19.1.0
+   -------------------------------------------------------------------------
+   Type: JavaScript Library
+   Purpose: Building user interfaces
+   License: MIT
+   Documentation: https://react.dev/
+   
+   Installation:
+   npm install react@19.1.0
+   
+   Key Features:
+   - Component-based architecture
+   - Virtual DOM for performance
+   - Hooks for state and lifecycle
+   - Declarative UI
+   
+   Hooks Used in Project:
+   - useState: Component state management
+   - useEffect: Side effects and lifecycle
+   - React.memo: Performance optimization (optional)
+   
+   Usage Examples:
+   ```javascript
+   import React, { useState, useEffect } from 'react';
+   
+   const [count, setCount] = useState(0);
+   
+   useEffect(() => {
+     // Run on mount or dependency change
+   }, [dependency]);
+   ```
+   
+   Why Version 19.1.0:
+   - Latest major release
+   - New features and optimizations
+   - Better TypeScript support
+   - Improved concurrent features
+
+6. REACT-NATIVE - Version 0.81.5
+   -------------------------------------------------------------------------
+   Type: Mobile Framework
+   Purpose: Build native mobile apps with JavaScript
+   License: MIT
+   Documentation: https://reactnative.dev/
+   
+   Installation:
+   Managed by Expo
+   
+   Key Components Used:
+   - View: Container component
+   - Text: Display text
+   - ScrollView: Scrollable container
+   - FlatList: Efficient list rendering
+   - Image: Display images
+   - TextInput: User input
+   - TouchableOpacity: Touchable button
+   - StyleSheet: Create styles
+   - Dimensions: Get screen size
+   - Modal: Modal dialogs
+   - ActivityIndicator: Loading spinner
+   - ImageBackground: Background image
+   - Platform: OS detection
+   
+   APIs Used:
+   - Dimensions.get('window'): Screen dimensions
+   - Platform.OS: Detect iOS/Android
+   - StyleSheet.create(): Optimize styles
+   
+   Why This Version:
+   - Compatible with Expo 54
+   - Stable release
+   - Good ecosystem support
+
+7. EXPO - Version ~54.0.30
+   -------------------------------------------------------------------------
+   Type: Development Platform
+   Purpose: React Native development tools and services
+   License: MIT
+   Documentation: https://docs.expo.dev/
+   
+   Installation:
+   Automatic with expo-cli
+   
+   Key Features:
+   - Managed workflow
+   - Over-the-air updates
+   - Build services
+   - Development tools
+   - Native module access
+   
+   Expo Modules Used:
+   - expo-status-bar: Status bar control
+   
+   Development Commands:
+   - expo start: Start dev server
+   - expo start --android: Android emulator
+   - expo start --ios: iOS simulator
+   - expo build: Build for stores
+   
+   Benefits:
+   - No need for Xcode/Android Studio setup
+   - Easier native module management
+   - Quick testing on devices
+   - Simplified build process
+
+8. EXPO-STATUS-BAR - Version ~3.0.9
+   -------------------------------------------------------------------------
+   Type: Expo Module
+   Purpose: Control status bar appearance
+   
+   Installation:
+   expo install expo-status-bar
+   
+   Usage:
+   ```javascript
+   import { StatusBar } from 'expo-status-bar';
+   <StatusBar style="dark" />
+   ```
+   
+   Options:
+   - style: 'auto' | 'light' | 'dark'
+   - backgroundColor: Color string
+   - hidden: Boolean
+
+9. @REACT-NAVIGATION/NATIVE - Version ^7.1.26
+   -------------------------------------------------------------------------
+   Type: Navigation Library
+   Purpose: Routing and navigation for React Native
+   License: MIT
+   Documentation: https://reactnavigation.org/
+   
+   Installation:
+   npm install @react-navigation/native
+   
+   Key Components:
+   - NavigationContainer: Root navigation component
+   - useNavigation: Hook to access navigation
+   - useFocusEffect: Run code when screen focused
+   
+   Navigation Methods:
+   - navigate(name, params): Go to screen
+   - goBack(): Return to previous
+   - push(name): Add to stack
+   - pop(): Remove from stack
+   - reset(): Reset navigation state
+   
+   Why This Library:
+   - Industry standard for RN
+   - Excellent documentation
+   - Active maintenance
+   - Rich ecosystem
+
+10. @REACT-NAVIGATION/STACK - Version ^7.6.13
+    -------------------------------------------------------------------------
+    Type: Navigation Module
+    Purpose: Stack-based navigation
+    
+    Installation:
+    npm install @react-navigation/stack
+    
+    Features:
+    - Push/pop screens
+    - Screen transitions
+    - Header management
+    - Gesture support
+    
+    Usage:
+    ```javascript
+    import { createStackNavigator } from '@react-navigation/stack';
+    const Stack = createStackNavigator();
+    
+    <Stack.Navigator>
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Details" component={DetailsScreen} />
+    </Stack.Navigator>
+    ```
+    
+    Screen Options:
+    - headerShown: Show/hide header
+    - headerTitle: Custom title
+    - headerStyle: Header styling
+    - gestureEnabled: Enable swipe back
+
+11. @REACT-NAVIGATION/BOTTOM-TABS - Version ^7.9.0
+    -------------------------------------------------------------------------
+    Type: Navigation Module
+    Purpose: Bottom tab bar navigation
+    
+    Installation:
+    npm install @react-navigation/bottom-tabs
+    
+    Features:
+    - Tab bar UI
+    - Icon support
+    - Badge support
+    - Custom tab buttons
+    
+    Usage:
+    ```javascript
+    import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+    const Tab = createBottomTabNavigator();
+    
+    <Tab.Navigator>
+      <Tab.Screen name="Home" component={HomeScreen} />
+    </Tab.Navigator>
+    ```
+    
+    Tab Options:
+    - tabBarIcon: Icon component
+    - tabBarLabel: Label text
+    - tabBarBadge: Notification badge
+    - tabBarButton: Custom button
+
+12. REACT-NATIVE-GESTURE-HANDLER - Version ~2.28.0
+    -------------------------------------------------------------------------
+    Type: Gesture Library
+    Purpose: Native gesture handling
+    License: MIT
+    
+    Installation:
+    expo install react-native-gesture-handler
+    
+    Features:
+    - Native gesture recognition
+    - Better performance than RN gestures
+    - Swipe, pan, pinch, rotate
+    - Required by React Navigation
+    
+    Components:
+    - GestureHandlerRootView: Root wrapper
+    - TouchableOpacity: Better touch handling
+    - Swipeable: Swipeable rows
+    
+    Usage:
+    ```javascript
+    import { GestureHandlerRootView } from 'react-native-gesture-handler';
+    
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* App content */}
+    </GestureHandlerRootView>
+    ```
+
+13. REACT-NATIVE-SAFE-AREA-CONTEXT - Version ^5.6.2
+    -------------------------------------------------------------------------
+    Type: Safe Area Library
+    Purpose: Handle device safe areas (notches, etc.)
+    License: MIT
+    
+    Installation:
+    expo install react-native-safe-area-context
+    
+    Features:
+    - Detect safe area insets
+    - Avoid notches and system UI
+    - iOS and Android support
+    
+    Components & Hooks:
+    - SafeAreaProvider: Context provider
+    - SafeAreaView: Safe area wrapper
+    - useSafeAreaInsets: Get inset values
+    
+    Usage:
+    ```javascript
+    import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+    
+    const insets = useSafeAreaInsets();
+    paddingTop: insets.top
+    ```
+
+14. REACT-NATIVE-SCREENS - Version ~4.16.0
+    -------------------------------------------------------------------------
+    Type: Screen Management
+    Purpose: Native screen components
+    
+    Installation:
+    expo install react-native-screens
+    
+    Features:
+    - Native screen optimization
+    - Memory management
+    - Required by React Navigation
+    - Better performance
+    
+    Benefits:
+    - Screens are native fragments (Android) / UIViewControllers (iOS)
+    - Reduced memory usage
+    - Smoother transitions
+
+15. @EXPO/VECTOR-ICONS - Version ^15.0.3
+    -------------------------------------------------------------------------
+    Type: Icon Library
+    Purpose: Icon components
+    
+    Installation:
+    expo install @expo/vector-icons
+    
+    Icon Sets Included:
+    - AntDesign
+    - Entypo
+    - EvilIcons
+    - Feather
+    - FontAwesome
+    - FontAwesome5
+    - Fontisto
+    - Foundation
+    - Ionicons (primary)
+    - MaterialCommunityIcons
+    - MaterialIcons
+    - Octicons
+    - SimpleLineIcons
+    - Zocial
+    
+    Usage:
+    ```javascript
+    import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
+    
+    <Ionicons name="airplane" size={24} color="black" />
+    <FontAwesome5 name="hotel" size={20} color="#00a680" />
+    ```
+    
+    Icons Used in Project:
+    - Ionicons: Navigation, UI elements
+    - FontAwesome5: Category icons
+    - MaterialCommunityIcons: Specialty icons
+    - Feather: Additional UI icons
+
+================================================================================
+DEVELOPMENT DEPENDENCIES
+================================================================================
+
+These are implicitly included by Expo but worth noting:
+
+- Metro Bundler: JavaScript bundler
+- Babel: JavaScript transpiler
+- TypeScript Support: Available but not used
+- ESLint: Code linting (can be added)
+- Prettier: Code formatting (can be added)
+
+================================================================================
+VERSION COMPATIBILITY MATRIX
+================================================================================
+
+Backend:
+Python: 3.8+ (recommended 3.10+)
+Flask: 3.1.0
+flask-cors: 5.0.0
+python-dotenv: 1.0.1
+
+Frontend:
+Node.js: 18.x or 20.x (LTS)
+React: 19.1.0
+React Native: 0.81.5
+Expo: ~54.0.30
+React Navigation: 7.x family
+
+IMPORTANT COMPATIBILITY NOTES:
+- React Native 0.81.5 requires Expo 54
+- React Navigation 7.x requires React Native 0.63+
+- React 19.x is latest major version
+- All versions chosen for mutual compatibility
+
+================================================================================
+DEPENDENCY INSTALLATION GUIDE
+================================================================================
+
+BACKEND INSTALLATION:
+-------------------
+1. Create virtual environment:
+   python -m venv .venv
+
+2. Activate virtual environment:
+   Windows: .venv\Scripts\Activate.ps1
+   Mac/Linux: source .venv/bin/activate
+
+3. Install dependencies:
+   pip install -r requirements.txt
+
+4. Verify installation:
+   pip list
+
+FRONTEND INSTALLATION:
+--------------------
+1. Install Node.js (if not installed)
+   Download from: https://nodejs.org/
+
+2. Install dependencies:
+   cd Frontend
+   npm install
+
+3. Verify installation:
+   npm list
+
+4. Install Expo CLI globally (optional):
+   npm install -g expo-cli
+
+================================================================================
+PACKAGE MANAGEMENT
+================================================================================
+
+BACKEND (pip):
+- requirements.txt: Dependency list
+- pip freeze > requirements.txt: Generate requirements
+- pip install -r requirements.txt: Install all
+- pip install <package>: Install single package
+
+FRONTEND (npm):
+- package.json: Dependency list and scripts
+- npm install: Install all dependencies
+- npm install <package>: Install and add to dependencies
+- npm install <package> --save-dev: Dev dependency
+- npm update: Update packages
+- npm outdated: Check for updates
+
+================================================================================
+SECURITY CONSIDERATIONS
+================================================================================
+
+KNOWN VULNERABILITIES:
+- No password hashing library (add bcrypt)
+- No JWT library (add PyJWT)
+- No input validation library (add flask-validator)
+
+RECOMMENDED ADDITIONS:
+Backend:
+- bcrypt or argon2: Password hashing
+- PyJWT: JSON Web Tokens
+- flask-limiter: Rate limiting
+- flask-validator: Input validation
+- SQLAlchemy: Database ORM
+
+Frontend:
+- axios: Better HTTP client (alternative to fetch)
+- react-native-async-storage: Local storage
+- react-hook-form: Form validation
+- formik + yup: Form handling
+
+================================================================================
+PRODUCTION DEPENDENCIES (NOT INCLUDED)
+================================================================================
+
+These should be added before production deployment:
+
+Backend:
+- gunicorn: Production WSGI server
+- psycopg2: PostgreSQL adapter
+- redis: Caching
+- celery: Task queue
+- flask-jwt-extended: JWT authentication
+
+Frontend:
+- sentry-expo: Error tracking
+- @react-native-firebase/app: Firebase integration
+- react-native-maps: Maps support
+- expo-notifications: Push notifications
+
+================================================================================
+LICENSE SUMMARY
+================================================================================
+
+All libraries used are open-source with permissive licenses:
+- MIT License: Most libraries (commercial use allowed)
+- BSD License: Flask, Python modules
+- No GPL dependencies (no copyleft restrictions)
+
+Safe for commercial use: YES
+Attribution required: Check individual licenses
+Modification allowed: YES
+Distribution allowed: YES
+
+================================================================================
+DEPENDENCY UPDATE STRATEGY
+================================================================================
+
+WHEN TO UPDATE:
+- Security patches: Immediately
+- Bug fixes: When stable
+- Minor versions: Every 3-6 months
+- Major versions: Carefully, with testing
+
+HOW TO UPDATE:
+Backend:
+1. pip list --outdated
+2. Update requirements.txt
+3. pip install -r requirements.txt
+4. Test thoroughly
+
+Frontend:
+1. npm outdated
+2. npm update (safe updates)
+3. npm install <package>@latest (major updates)
+4. Test on all platforms
+
+TESTING AFTER UPDATES:
+- Run app on iOS and Android
+- Test all major features
+- Check for console warnings
+- Verify API communication
+
+================================================================================
+TROUBLESHOOTING COMMON ISSUES
+================================================================================
+
+BACKEND:
+- ModuleNotFoundError: Run pip install -r requirements.txt
+- Port 5000 in use: Change port or kill process
+- CORS errors: Verify CORS(app) is called
+
+FRONTEND:
+- Module not found: Run npm install
+- Metro bundler issues: Clear cache (expo start -c)
+- Navigation errors: Check react-navigation versions
+- Gesture handler: Ensure GestureHandlerRootView wraps app
+
+BOTH:
+- Connection refused: Check if backend is running
+- 404 errors: Verify API endpoints match
+- JSON parse errors: Check response format
+
+================================================================================
