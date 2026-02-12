@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,11 +10,16 @@ import {
   Dimensions,
   FlatList,
   ImageBackground,
+  Animated,
+  Linking,
+  Alert,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 
-const { width } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const isSmallDevice = SCREEN_WIDTH < 375;
+const cardWidth = isSmallDevice ? SCREEN_WIDTH * 0.42 : Math.min(170, SCREEN_WIDTH * 0.44);
 
 // Navigation categories with proper icon names
 const categories = [
@@ -32,52 +37,60 @@ const categories = [
 
 // Popular destinations
 const popularDestinations = [
-  { id: '1', name: 'Goa', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=100' },
-  { id: '2', name: 'Mumbai', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=100' },
-  { id: '3', name: 'Delhi', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=100' },
-  { id: '4', name: 'Mukteshwar', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=100' },
-  { id: '5', name: 'Gokarna', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=100' },
-  { id: '6', name: 'Coonoor', subtitle: 'Homestays - Villas & Apts', image: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=100' },
+  { id: '1', name: 'Goa', subtitle: 'Beaches - Resorts & Villas', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=100' },
+  { id: '2', name: 'Mumbai', subtitle: 'City Hotels & Homestays', image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=100' },
+  { id: '3', name: 'Delhi', subtitle: 'Heritage Hotels & Stays', image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=100' },
+  { id: '4', name: 'Jaipur', subtitle: 'Palace Hotels & Havelis', image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=100' },
+  { id: '5', name: 'Shimla', subtitle: 'Hill Resorts & Cottages', image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=100' },
+  { id: '6', name: 'Udaipur', subtitle: 'Lake Hotels & Palaces', image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=100' },
 ];
 
-// Hero images for carousel
+// Hero images for carousel - Iconic Indian destinations
 const heroImages = [
-  'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800',
-  'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800',
-  'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800',
-  'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800',
+  'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800',  // Taj Mahal
+  'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800',  // Jaipur
+  'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800',  // Goa Beach
+  'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800',  // Kerala Backwaters
 ];
 
-// Sample hotel data with multiple images
+// Hero captions for each slide
+const heroSlides = [
+  { image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800', title: 'Discover Incredible India' },
+  { image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800', title: 'Royal Rajasthan Awaits' },
+  { image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800', title: 'Beach Bliss in Goa' },
+  { image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800', title: 'Serene Kerala Backwaters' },
+];
+
+// Sample hotel data with multiple images - Indian Hotels
 const recommendedHotels = [
   {
     id: '1',
-    name: 'The Oriental Jade Hotel',
-    rating: 5.0,
-    reviews: 5503,
-    location: 'Hanoi, Vietnam',
-    price: '₹8,500',
-    pricePerNight: 8500,
-    description: 'Experience luxury at its finest at The Oriental Jade Hotel. Located in the heart of the city, our hotel offers stunning views, world-class amenities, and exceptional service.',
-    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Parking'],
+    name: 'Taj Lake Palace, Udaipur',
+    rating: 4.9,
+    reviews: 8320,
+    location: 'Udaipur, Rajasthan',
+    price: '₹28,000',
+    pricePerNight: 28000,
+    description: 'Floating majestically on Lake Pichola, this iconic marble palace hotel offers breathtaking views, royal suites, and legendary Taj hospitality in the City of Lakes.',
+    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Boat Transfer'],
     images: [
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800',
       'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800',
       'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800',
       'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800',
-      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800',
     ],
     image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400',
   },
   {
     id: '2',
-    name: 'Bespoke Trendy Hotel Hanoi',
-    rating: 5.0,
-    reviews: 5574,
-    location: 'Hanoi, Vietnam',
-    price: '₹7,200',
-    pricePerNight: 7200,
-    description: 'A boutique hotel offering unique design elements and personalized service in the heart of Hanoi.',
-    amenities: ['Free WiFi', 'Restaurant', 'Bar', 'Room Service', 'Concierge', 'Laundry'],
+    name: 'The Oberoi, Mumbai',
+    rating: 4.8,
+    reviews: 6450,
+    location: 'Marine Drive, Mumbai',
+    price: '₹22,000',
+    pricePerNight: 22000,
+    description: 'Overlooking the Arabian Sea and the iconic Marine Drive, The Oberoi Mumbai combines contemporary luxury with impeccable service.',
+    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Parking'],
     images: [
       'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800',
       'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800',
@@ -88,14 +101,14 @@ const recommendedHotels = [
   },
   {
     id: '3',
-    name: 'Lotte Hotel Hanoi',
+    name: 'ITC Grand Chola, Chennai',
     rating: 4.9,
-    reviews: 2581,
-    location: 'Hanoi, Vietnam',
-    price: '₹12,000',
-    pricePerNight: 12000,
-    description: 'Five-star luxury hotel with panoramic city views and world-class dining options.',
-    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Parking', 'Business Center'],
+    reviews: 5280,
+    location: 'Guindy, Chennai',
+    price: '₹18,500',
+    pricePerNight: 18500,
+    description: 'Inspired by the magnificent Chola dynasty, this grand luxury hotel features palatial architecture, award-winning restaurants, and world-class amenities.',
+    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Business Center'],
     images: [
       'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800',
       'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=800',
@@ -106,14 +119,14 @@ const recommendedHotels = [
   },
   {
     id: '4',
-    name: 'La Siesta Premium Hang Be',
-    rating: 5.0,
-    reviews: 3625,
-    location: 'Hanoi, Vietnam',
-    price: '₹9,800',
-    pricePerNight: 9800,
-    description: 'Elegant boutique hotel combining Vietnamese heritage with modern luxury.',
-    amenities: ['Free WiFi', 'Spa', 'Restaurant', 'Room Service', 'Bar', 'Rooftop Terrace'],
+    name: 'The Leela Palace, Delhi',
+    rating: 4.9,
+    reviews: 7150,
+    location: 'Chanakyapuri, New Delhi',
+    price: '₹32,000',
+    pricePerNight: 32000,
+    description: 'Set amidst lush gardens in the diplomatic enclave, The Leela Palace New Delhi epitomizes grandeur with its Lutyens-inspired architecture and opulent interiors.',
+    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Rooftop Lounge'],
     images: [
       'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800',
       'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800',
@@ -124,101 +137,137 @@ const recommendedHotels = [
   },
 ];
 
-// Experiences data with multiple images
+// Experiences data with multiple images - Indian Experiences
 const experiences = [
   {
     id: '1',
     rank: 1,
-    city: 'Mexico City',
-    title: 'Balloon flight + pick up in CDMX + Breakfast in Cave',
+    city: 'Jaipur',
+    title: 'Amer Fort & City Palace Tour with Elephant Ride',
     rating: 4.9,
-    reviews: 4706,
-    price: '₹13,962',
+    reviews: 6820,
+    price: '₹3,500',
     images: [
-      'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?w=800',
-      'https://images.unsplash.com/photo-1495344517868-8ebaf0a2044a?w=800',
-      'https://images.unsplash.com/photo-1532339142463-fd0a8979791a?w=800',
-      'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800',
+      'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800',
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800',
+      'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800',
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800',
     ],
-    image: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?w=400',
+    image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=400',
   },
   {
     id: '2',
     rank: 2,
-    city: 'Rome',
-    title: 'Colosseum Arena Floor, Roman Forum and Palatine',
-    rating: 4.5,
-    reviews: 4035,
-    price: '₹5,835',
+    city: 'Varanasi',
+    title: 'Sunrise Boat Ride on Ganges + Aarti Ceremony',
+    rating: 4.8,
+    reviews: 4530,
+    price: '₹1,800',
     images: [
-      'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800',
-      'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=800',
-      'https://images.unsplash.com/photo-1529260830199-42c24126f198?w=800',
-      'https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=800',
+      'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800',
+      'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800',
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800',
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800',
     ],
-    image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400',
+    image: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=400',
   },
   {
     id: '3',
     rank: 3,
-    city: 'Queenstown',
-    title: 'Milford Sound Fly-Cruise-Fly Tour from Queenstown',
-    rating: 5.0,
-    reviews: 1274,
-    price: '₹39,803',
+    city: 'Kerala',
+    title: 'Alleppey Houseboat Cruise with Kerala Meals',
+    rating: 4.9,
+    reviews: 3890,
+    price: '₹8,500',
     images: [
-      'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800',
-      'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?w=800',
-      'https://images.unsplash.com/photo-1508108712903-49b7ef9b1df8?w=800',
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800',
+      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800',
+      'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?w=800',
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
+      'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=800',
     ],
-    image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400',
+    image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400',
   },
   {
     id: '4',
     rank: 4,
-    city: 'Las Vegas',
-    title: 'Grand Canyon West, Hoover Dam Stop and Optional',
-    rating: 4.9,
-    reviews: 15503,
-    price: '₹9,126',
+    city: 'Rishikesh',
+    title: 'White Water Rafting + Bungee Jump Adventure',
+    rating: 4.7,
+    reviews: 5210,
+    price: '₹4,200',
     images: [
-      'https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?w=800',
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800',
       'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
-      'https://images.unsplash.com/photo-1446160657592-4782fb76fb99?w=800',
-      'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800',
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800',
     ],
-    image: 'https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?w=400',
+    image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=400',
   },
 ];
 
 const allInclusiveResorts = [
   {
     id: '1',
-    name: 'Ikos Dassia',
+    name: 'Taj Exotica, Goa',
     rating: 4.9,
-    reviews: 4477,
+    reviews: 6540,
+    price: '₹24,000',
+    pricePerNight: 24000,
+    location: 'Benaulim, South Goa',
+    description: 'Mediterranean-style luxury resort set along Benaulim Beach with lush tropical gardens, a 56-metre pool, and signature Jiva Spa.',
+    amenities: ['Private Beach', 'Pool', 'Spa', 'Restaurant', 'Golf', 'Kids Club'],
+    images: [
+      'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800',
+      'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=800',
+    ],
     image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400',
   },
   {
     id: '2',
-    name: 'Rixos Premium Belek',
+    name: 'Kumarakom Lake Resort, Kerala',
     rating: 4.8,
-    reviews: 12850,
+    reviews: 4890,
+    price: '₹19,000',
+    pricePerNight: 19000,
+    location: 'Kumarakom, Kerala',
+    description: 'Heritage luxury resort on the banks of Vembanad Lake with traditional Kerala architecture, Ayurvedic spa, and infinity pool.',
+    amenities: ['Lake View', 'Ayurveda Spa', 'Pool', 'Houseboat', 'Restaurant', 'Yoga'],
+    images: [
+      'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800',
+      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800',
+    ],
     image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400',
   },
   {
     id: '3',
-    name: 'Voyage Sorgun',
-    rating: 4.8,
-    reviews: 10683,
+    name: 'Wildflower Hall, Shimla',
+    rating: 4.9,
+    reviews: 3210,
+    price: '₹35,000',
+    pricePerNight: 35000,
+    location: 'Mashobra, Shimla',
+    description: 'Perched among towering cedars at 8,250 feet in the Himalayas, this Oberoi resort offers spectacular mountain views and unrivalled tranquility.',
+    amenities: ['Mountain View', 'Spa', 'Pool', 'Trekking', 'Restaurant', 'Library'],
+    images: [
+      'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=800',
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800',
+    ],
     image: 'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=400',
   },
   {
     id: '4',
-    name: 'Voyage Belek Golf & Spa',
+    name: 'Evolve Back, Coorg',
     rating: 4.8,
-    reviews: 15968,
+    reviews: 5670,
+    price: '₹27,000',
+    pricePerNight: 27000,
+    location: 'Coorg, Karnataka',
+    description: 'Nestled among coffee and spice plantations, this luxury resort features private pool villas, nature trails, and authentic Kodava cuisine.',
+    amenities: ['Private Pool', 'Spa', 'Plantation Walk', 'Restaurant', 'Nature Trails', 'Cycling'],
+    images: [
+      'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800',
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
+    ],
     image: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400',
   },
 ];
@@ -326,7 +375,7 @@ const HotelCard = ({ hotel, onPress }) => {
   return (
     <TouchableOpacity style={styles.hotelCard} activeOpacity={0.9} onPress={onPress}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: hotel.image }} style={styles.hotelImage} />
+        <Image source={{ uri: hotel.image }} style={styles.hotelImage} fadeDuration={300} />
         <TouchableOpacity
           style={styles.favoriteButton}
           onPress={handleFavorite}
@@ -377,6 +426,108 @@ export default function HomeScreen({ navigation }) {
   const [location, setLocation] = useState('Goa, India');
   const [showBookingSection, setShowBookingSection] = useState(false);
 
+  // Animated hero carousel state
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const titleOpacity = useRef(new Animated.Value(1)).current;
+  const heroTimerRef = useRef(null);
+  const activeIndexRef = useRef(0);
+  const isAnimatingRef = useRef(false);
+
+  // Smooth crossfade + subtle zoom animation
+  const animateHeroTransition = useCallback(() => {
+    if (isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
+
+    // Fade out the image and title
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(titleOpacity, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      // Change slide
+      const nextIndex = (activeIndexRef.current + 1) % heroSlides.length;
+      activeIndexRef.current = nextIndex;
+      setActiveHeroIndex(nextIndex);
+
+      // Reset scale before fading back in
+      scaleAnim.setValue(1);
+
+      // Fade in + slow Ken Burns zoom
+      Animated.parallel([
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }),
+        Animated.timing(titleOpacity, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scaleAnim, {
+          toValue: 1.08,
+          duration: 3500,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        isAnimatingRef.current = false;
+      });
+    });
+  }, [fadeAnim, scaleAnim, titleOpacity]);
+
+  const jumpToSlide = useCallback((index) => {
+    if (heroTimerRef.current) clearInterval(heroTimerRef.current);
+    isAnimatingRef.current = false;
+
+    scaleAnim.setValue(1);
+    fadeAnim.setValue(1);
+    titleOpacity.setValue(1);
+    activeIndexRef.current = index;
+    setActiveHeroIndex(index);
+
+    // Restart the zoom
+    Animated.timing(scaleAnim, {
+      toValue: 1.08,
+      duration: 3500,
+      useNativeDriver: true,
+    }).start();
+
+    // Restart auto-advance timer
+    heroTimerRef.current = setInterval(animateHeroTransition, 4000);
+  }, [fadeAnim, scaleAnim, titleOpacity, animateHeroTransition]);
+
+  useEffect(() => {
+    // Prefetch hero images for smoother transitions
+    heroSlides.forEach(slide => {
+      Image.prefetch(slide.image).catch(() => {});
+    });
+    // Also prefetch hotel card images
+    [...recommendedHotels, ...allInclusiveResorts].forEach(hotel => {
+      if (hotel.image) Image.prefetch(hotel.image).catch(() => {});
+    });
+
+    // Start with a subtle zoom on first slide
+    Animated.timing(scaleAnim, {
+      toValue: 1.08,
+      duration: 3500,
+      useNativeDriver: true,
+    }).start();
+
+    heroTimerRef.current = setInterval(animateHeroTransition, 4000);
+    return () => {
+      if (heroTimerRef.current) clearInterval(heroTimerRef.current);
+    };
+  }, [animateHeroTransition]);
+
   const handleSearch = () => {
     if (navigation) {
       navigation.navigate('Search');
@@ -395,39 +546,105 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
+  // Category action handlers
+  const handleCategoryPress = (categoryId, categoryName) => {
+    setActiveCategory(categoryId);
+    if (categoryName === 'Hotels') {
+      navigation.navigate('Search');
+    } else if (categoryName === 'Cabs') {
+      Alert.alert(
+        'Book a Cab',
+        'You will be redirected to our cab booking partner.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open', onPress: () => Linking.openURL('https://www.olacabs.com') },
+        ]
+      );
+    } else if (categoryName === 'Flights') {
+      Linking.openURL('https://www.makemytrip.com/flights/');
+    } else if (categoryName === 'Trains') {
+      Linking.openURL('https://www.irctc.co.in');
+    } else if (categoryName === 'Buses') {
+      Linking.openURL('https://www.redbus.in');
+    } else if (categoryName === 'Packages' || categoryName === 'Tours') {
+      navigation.navigate('GetQuote');
+    }
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
       <ScrollView showsVerticalScrollIndicator={false}>
         
-        {/* FIRST PAGE - Find hotels travellers love */}
-        <ImageBackground
-          source={{ uri: heroImages[0] }}
-          style={styles.mainHeroSection}
-        >
+        {/* HERO - Animated Carousel with Ken Burns effect */}
+        <View style={styles.mainHeroSection}>
+          {/* Background image with fade + scale */}
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+            <Image
+              source={{ uri: heroSlides[activeHeroIndex].image }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          </Animated.View>
+
+          {/* Dark overlay + content (always visible, only title fades) */}
           <View style={styles.mainHeroOverlay}>
-            <Text style={styles.mainHeroTitle}>Find hotels travellers love</Text>
+            <Animated.Text style={[styles.mainHeroTitle, { opacity: titleOpacity }]}>
+              {heroSlides[activeHeroIndex].title}
+            </Animated.Text>
             
-            {/* Search Bar */}
+            {/* Single Search Bar - navigates to SearchScreen */}
             <TouchableOpacity style={styles.mainSearchContainer} onPress={handleSearch}>
               <Ionicons name="search" size={20} color="#999" style={styles.searchIconStyle} />
-              <Text style={styles.searchPlaceholder}>Hotel name or destination</Text>
+              <Text style={styles.searchPlaceholder}>Search hotels, places in India...</Text>
             </TouchableOpacity>
           </View>
           
           {/* Pagination dots */}
           <View style={styles.paginationDots}>
-            <View style={[styles.pageDot, styles.pageDotActive]} />
-            <View style={styles.pageDot} />
-            <View style={styles.pageDot} />
-            <View style={styles.pageDot} />
+            {heroSlides.map((_, i) => (
+              <TouchableOpacity
+                key={i}
+                onPress={() => jumpToSlide(i)}
+              >
+                <View style={[styles.pageDot, activeHeroIndex === i && styles.pageDotActive]} />
+              </TouchableOpacity>
+            ))}
           </View>
-        </ImageBackground>
+        </View>
+
+        {/* Quick Book Buttons - Hotels & Cabs */}
+        <View style={styles.quickBookRow}>
+          <TouchableOpacity style={styles.quickBookBtn} onPress={() => navigation.navigate('Search')}>
+            <View style={[styles.quickBookIcon, { backgroundColor: '#e3f2fd' }]}>
+              <FontAwesome5 name="bed" size={20} color="#1976d2" />
+            </View>
+            <Text style={styles.quickBookLabel}>Book Hotels</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickBookBtn} onPress={() => Linking.openURL('https://www.olacabs.com')}>
+            <View style={[styles.quickBookIcon, { backgroundColor: '#fff3e0' }]}>
+              <FontAwesome5 name="car" size={20} color="#f57c00" />
+            </View>
+            <Text style={styles.quickBookLabel}>Book Cabs</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickBookBtn} onPress={() => Linking.openURL('https://www.makemytrip.com/flights/')}>
+            <View style={[styles.quickBookIcon, { backgroundColor: '#e8f5e9' }]}>
+              <Ionicons name="airplane" size={20} color="#388e3c" />
+            </View>
+            <Text style={styles.quickBookLabel}>Flights</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickBookBtn} onPress={() => Linking.openURL('https://www.irctc.co.in')}>
+            <View style={[styles.quickBookIcon, { backgroundColor: '#fce4ec' }]}>
+              <FontAwesome5 name="train" size={18} color="#c62828" />
+            </View>
+            <Text style={styles.quickBookLabel}>Trains</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* You might like these section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>You might like these</Text>
-          <Text style={styles.sectionSubtitle}>More places to stay in Hoan Kiem</Text>
+          <Text style={styles.sectionSubtitle}>Top-rated stays across India</Text>
           
           <FlatList
             data={recommendedHotels}
@@ -438,14 +655,17 @@ export default function HomeScreen({ navigation }) {
               <HotelCard hotel={item} onPress={() => handleHotelPress(item)} />
             )}
             contentContainerStyle={styles.hotelList}
+            initialNumToRender={3}
+            windowSize={3}
+            removeClippedSubviews={true}
           />
         </View>
 
         {/* Travellers' Choice section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Travellers' Choice: All-inclusive resorts</Text>
-            <TouchableOpacity>
+            <Text style={styles.sectionTitle}>Travellers' Choice: Indian Resorts</Text>
+            <TouchableOpacity onPress={handleSearch}>
               <Text style={styles.seeAllText}>See all</Text>
             </TouchableOpacity>
           </View>
@@ -459,6 +679,9 @@ export default function HomeScreen({ navigation }) {
               <HotelCard hotel={item} onPress={() => handleHotelPress(item)} />
             )}
             contentContainerStyle={styles.hotelList}
+            initialNumToRender={3}
+            windowSize={3}
+            removeClippedSubviews={true}
           />
         </View>
 
@@ -466,6 +689,7 @@ export default function HomeScreen({ navigation }) {
         <TouchableOpacity 
           style={styles.bookNowButton}
           onPress={() => setShowBookingSection(!showBookingSection)}
+          activeOpacity={0.8}
         >
           <Ionicons name="calendar" size={20} color="#fff" style={{ marginRight: 8 }} />
           <Text style={styles.bookNowButtonText}>
@@ -479,7 +703,7 @@ export default function HomeScreen({ navigation }) {
           />
         </TouchableOpacity>
 
-        {/* SECOND PAGE - Booking Section (toggleable) */}
+        {/* BOOKING SECTION (toggleable) */}
         {showBookingSection && (
           <View style={styles.bookingSection}>
             {/* Category Navigation */}
@@ -494,7 +718,7 @@ export default function HomeScreen({ navigation }) {
                   key={category.id}
                   category={category}
                   isActive={activeCategory === category.id}
-                  onPress={() => setActiveCategory(category.id)}
+                  onPress={() => handleCategoryPress(category.id, category.name)}
                 />
               ))}
             </ScrollView>
@@ -526,7 +750,6 @@ export default function HomeScreen({ navigation }) {
                   <View style={styles.inputLabelRow}>
                     <Ionicons name="calendar-outline" size={14} color="#999" />
                     <Text style={styles.inputLabel}> Check-In</Text>
-                    <Ionicons name="chevron-down" size={12} color="#999" />
                   </View>
                   <Text style={styles.inputFieldText}>Select Date</Text>
                 </TouchableOpacity>
@@ -534,7 +757,6 @@ export default function HomeScreen({ navigation }) {
                   <View style={styles.inputLabelRow}>
                     <Ionicons name="calendar-outline" size={14} color="#999" />
                     <Text style={styles.inputLabel}> Check-Out</Text>
-                    <Ionicons name="chevron-down" size={12} color="#999" />
                   </View>
                   <Text style={styles.inputFieldText}>Select Date</Text>
                 </TouchableOpacity>
@@ -545,28 +767,26 @@ export default function HomeScreen({ navigation }) {
                   <View style={styles.inputLabelRow}>
                     <Ionicons name="people-outline" size={14} color="#999" />
                     <Text style={styles.inputLabel}> Guests</Text>
-                    <Ionicons name="chevron-down" size={12} color="#999" />
                   </View>
-                  <Text style={styles.inputFieldText}>Add Adults & Children</Text>
+                  <Text style={styles.inputFieldText}>Adults & Children</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.searchInputHalf}>
                   <View style={styles.inputLabelRow}>
                     <Ionicons name="pricetag-outline" size={14} color="#999" />
-                    <Text style={styles.inputLabel}> Price Per Night</Text>
-                    <Ionicons name="chevron-down" size={12} color="#999" />
+                    <Text style={styles.inputLabel}> Price/Night</Text>
                   </View>
-                  <Text style={styles.inputFieldText}>₹0-₹1500, ₹1500-₹2500...</Text>
+                  <Text style={styles.inputFieldText}>₹0 - ₹50,000</Text>
                 </TouchableOpacity>
               </View>
 
               {/* Search Button */}
-              <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+              <TouchableOpacity style={styles.searchButton} onPress={handleSearch} activeOpacity={0.8}>
                 <Ionicons name="search" size={18} color="#fff" style={{ marginRight: 8 }} />
                 <Text style={styles.searchButtonText}>SEARCH</Text>
               </TouchableOpacity>
 
               {/* Get Quote Button */}
-              <TouchableOpacity style={styles.getQuoteButton} onPress={handleGetQuote}>
+              <TouchableOpacity style={styles.getQuoteButton} onPress={handleGetQuote} activeOpacity={0.8}>
                 <Ionicons name="document-text" size={18} color="#00a680" style={{ marginRight: 8 }} />
                 <Text style={styles.getQuoteButtonText}>GET FREE QUOTE</Text>
               </TouchableOpacity>
@@ -583,37 +803,32 @@ export default function HomeScreen({ navigation }) {
           </View>
         )}
 
-        {/* Hero Section - Things to do */}
-        <ImageBackground
-          source={{ uri: 'https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=800' }}
-          style={styles.heroSection}
+        {/* Explore India Banner (replaces second search box) */}
+        <TouchableOpacity
+          style={styles.exploreBanner}
+          activeOpacity={0.85}
+          onPress={() => Linking.openURL('https://www.incredibleindia.org')}
         >
-          <View style={styles.heroOverlay}>
-            <Text style={styles.heroTitle}>Book traveller-backed things to do</Text>
-            
-            {/* Search Bar */}
-            <View style={styles.heroSearchContainer}>
-              <Ionicons name="search" size={18} color="#999" style={styles.searchIconStyle} />
-              <TextInput
-                style={styles.heroSearchInput}
-                placeholder="Search by destination"
-                placeholderTextColor="#999"
-              />
+          <ImageBackground
+            source={{ uri: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800' }}
+            style={styles.exploreBannerBg}
+            resizeMode="cover"
+            imageStyle={{ borderRadius: 16 }}
+          >
+            <View style={styles.exploreBannerOverlay}>
+              <Text style={styles.exploreBannerTitle}>Explore Incredible India</Text>
+              <Text style={styles.exploreBannerSubtitle}>Discover destinations, culture & heritage</Text>
+              <View style={styles.exploreBannerBtn}>
+                <Text style={styles.exploreBannerBtnText}>Visit incredibleindia.org</Text>
+                <Ionicons name="open-outline" size={16} color="#fff" style={{ marginLeft: 6 }} />
+              </View>
             </View>
-          </View>
-          
-          {/* Pagination dots */}
-          <View style={styles.paginationDots}>
-            <View style={[styles.pageDot, styles.pageDotActive]} />
-            <View style={styles.pageDot} />
-            <View style={styles.pageDot} />
-            <View style={styles.pageDot} />
-          </View>
-        </ImageBackground>
+          </ImageBackground>
+        </TouchableOpacity>
 
-        {/* Can't-miss experiences */}
+        {/* Must-do Indian experiences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Can't-miss experiences</Text>
+          <Text style={styles.sectionTitle}>Must-do Indian experiences</Text>
           
           <FlatList
             data={experiences}
@@ -622,6 +837,9 @@ export default function HomeScreen({ navigation }) {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <ExperienceCard experience={item} />}
             contentContainerStyle={styles.hotelList}
+            initialNumToRender={3}
+            windowSize={3}
+            removeClippedSubviews={true}
           />
         </View>
 
@@ -642,6 +860,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 320,
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   mainHeroOverlay: {
     flex: 1,
@@ -651,7 +870,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   mainHeroTitle: {
-    fontSize: 34,
+    fontSize: isSmallDevice ? 26 : 34,
     fontWeight: 'bold',
     color: '#fff',
     textAlign: 'center',
@@ -887,53 +1106,95 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#666',
   },
-  // Hero Section Styles
-  heroSection: {
-    width: '100%',
-    height: 280,
-    justifyContent: 'center',
+  // Quick Book Row
+  quickBookRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingVertical: 18,
+    paddingHorizontal: 8,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
   },
-  heroOverlay: {
+  quickBookBtn: {
+    alignItems: 'center',
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  quickBookIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  quickBookLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#333',
+    textAlign: 'center',
+  },
+  // Explore India Banner
+  exploreBanner: {
+    marginHorizontal: 16,
+    marginVertical: 16,
+    borderRadius: 16,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+  exploreBannerBg: {
+    width: '100%',
+    height: 180,
+  },
+  exploreBannerOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
+    borderRadius: 16,
   },
-  heroTitle: {
-    fontSize: 28,
+  exploreBannerTitle: {
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#fff',
     textAlign: 'center',
-    marginBottom: 20,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    marginBottom: 6,
   },
-  heroSearchContainer: {
+  exploreBannerSubtitle: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.85)',
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  exploreBannerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 30,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    width: '100%',
-    maxWidth: 400,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.5)',
   },
-  heroSearchInput: {
-    flex: 1,
-    fontSize: 16,
-    color: '#333',
+  exploreBannerBtnText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   paginationDots: {
+    position: 'absolute',
+    bottom: 12,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingBottom: 15,
+    zIndex: 10,
   },
   pageDot: {
     width: 8,
@@ -944,6 +1205,7 @@ const styles = StyleSheet.create({
   },
   pageDotActive: {
     backgroundColor: '#fff',
+    width: 20,
   },
   // Section Styles
   section: {
@@ -979,7 +1241,7 @@ const styles = StyleSheet.create({
   },
   // Hotel Card Styles
   hotelCard: {
-    width: 170,
+    width: cardWidth,
     marginHorizontal: 4,
   },
   imageContainer: {
@@ -988,8 +1250,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   hotelImage: {
-    width: 170,
-    height: 130,
+    width: cardWidth,
+    height: cardWidth * 0.76,
     borderRadius: 12,
   },
   favoriteButton: {
@@ -1042,7 +1304,7 @@ const styles = StyleSheet.create({
   },
   // Experience Card Styles
   experienceCard: {
-    width: 180,
+    width: cardWidth + 10,
     marginHorizontal: 4,
   },
   experienceImageContainer: {
@@ -1051,8 +1313,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   experienceImage: {
-    width: 180,
-    height: 140,
+    width: cardWidth + 10,
+    height: (cardWidth + 10) * 0.78,
     borderRadius: 12,
   },
   experienceRankBadge: {
