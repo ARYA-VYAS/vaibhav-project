@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,28 +10,54 @@ import {
   FlatList,
   Modal,
   Alert,
+  Share,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { addBooking } from '../stores/BookingStore';
 
 const { width } = Dimensions.get('window');
+
+// Generate next 30 dates for picker
+const generateDates = (startOffset = 0) => {
+  const dates = [];
+  const today = new Date();
+  for (let i = startOffset; i < startOffset + 30; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    dates.push(d);
+  }
+  return dates;
+};
+
+const formatDate = (date) => {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+};
+
+const formatDateShort = (date) => {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${date.getDate()} ${months[date.getMonth()]}`;
+};
 
 export default function HotelDetailScreen({ navigation, route }) {
   const hotel = route.params?.hotel || {
     id: '1',
-    name: 'The Oriental Jade Hotel',
-    rating: 5.0,
-    reviews: 5503,
-    location: 'Hanoi, Vietnam',
-    price: '₹8,500',
-    pricePerNight: 8500,
-    description: 'Experience luxury at its finest at The Oriental Jade Hotel. Located in the heart of the city, our hotel offers stunning views, world-class amenities, and exceptional service.',
-    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Parking'],
+    name: 'Taj Lake Palace, Udaipur',
+    rating: 4.9,
+    reviews: 8320,
+    location: 'Udaipur, Rajasthan',
+    price: '₹28,000',
+    pricePerNight: 28000,
+    description: 'Floating majestically on Lake Pichola, this iconic marble palace hotel offers breathtaking views, royal suites, and legendary Taj hospitality in the City of Lakes.',
+    amenities: ['Free WiFi', 'Pool', 'Spa', 'Restaurant', 'Gym', 'Room Service', 'Bar', 'Boat Transfer'],
     images: [
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800',
       'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800',
       'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800',
       'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800',
-      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800',
     ],
   };
 
@@ -39,8 +65,49 @@ export default function HotelDetailScreen({ navigation, route }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedRoomType, setSelectedRoomType] = useState(null);
-  const [guests, setGuests] = useState({ adults: 2, children: 0 });
-  const [nights, setNights] = useState(3);
+  const [showDatePicker, setShowDatePicker] = useState(null); // 'checkin' or 'checkout'
+
+  // Accept dates & guests from SearchScreen params, otherwise default
+  const passedGuests = route.params?.guests;
+  const [guests, setGuests] = useState(
+    passedGuests ? { adults: passedGuests.adults || 2, children: passedGuests.children || 0 } : { adults: 2, children: 0 }
+  );
+
+  const parsedCheckIn = route.params?.checkInDate ? new Date(route.params.checkInDate) : null;
+  const parsedCheckOut = route.params?.checkOutDate ? new Date(route.params.checkOutDate) : null;
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0,0,0,0);
+  const defaultCheckOut = new Date(tomorrow);
+  defaultCheckOut.setDate(tomorrow.getDate() + 3);
+
+  const [checkInDate, setCheckInDate] = useState(parsedCheckIn || tomorrow);
+  const [checkOutDate, setCheckOutDate] = useState(parsedCheckOut || defaultCheckOut);
+
+  const nightsBetween = (a, b) => Math.max(1, Math.round((b - a) / (1000 * 60 * 60 * 24)));
+  const [nights, setNights] = useState(
+    parsedCheckIn && parsedCheckOut ? nightsBetween(parsedCheckIn, parsedCheckOut) : 3
+  );
+
+  const availableDates = generateDates(1);
+
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 50 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setCurrentImageIndex(viewableItems[0].index);
+    }
+  }).current;
+
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: `Check out ${hotel.name} in ${hotel.location}! Rated ${hotel.rating}/5 - Starting from ${hotel.price}/night. Book on Travel Agency App!`,
+      });
+    } catch (e) {
+      // User cancelled
+    }
+  };
 
   const roomTypes = [
     { id: '1', name: 'Deluxe Room', price: 8500, size: '35 sqm', bed: 'King Bed', maxGuests: 2 },
@@ -59,28 +126,32 @@ export default function HotelDetailScreen({ navigation, route }) {
       return;
     }
     
-    const totalPrice = selectedRoomType.price * nights;
-    Alert.alert(
-      'Booking Confirmed! 🎉',
-      `Room: ${selectedRoomType.name}\nNights: ${nights}\nGuests: ${guests.adults} Adults, ${guests.children} Children\n\nTotal: ₹${totalPrice.toLocaleString()}`,
-      [
-        { text: 'OK', onPress: () => {
-          setShowBookingModal(false);
-          navigation.goBack();
-        }}
-      ]
-    );
+    const roomCharge = selectedRoomType.price * nights;
+    const taxes = Math.round(roomCharge * 0.18);
+    const totalPrice = roomCharge + taxes;
+    
+    const booking = addBooking({
+      hotelName: hotel.name,
+      hotelImage: hotel.images?.[0],
+      location: hotel.location,
+      rating: hotel.rating,
+      checkIn: formatDate(checkInDate),
+      checkOut: formatDate(checkOutDate),
+      nights,
+      roomType: selectedRoomType.name,
+      guests: { adults: guests.adults, children: guests.children },
+      roomPrice: roomCharge,
+      taxes,
+      totalPrice,
+    });
+    
+    setShowBookingModal(false);
+    navigation.navigate('BookingConfirmation', { booking });
   };
 
   const renderImageItem = ({ item, index }) => (
-    <Image source={{ uri: item }} style={styles.carouselImage} />
+    <Image source={{ uri: item }} style={styles.carouselImage} fadeDuration={300} />
   );
-
-  const onViewableItemsChanged = ({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      setCurrentImageIndex(viewableItems[0].index);
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -95,7 +166,7 @@ export default function HotelDetailScreen({ navigation, route }) {
             keyExtractor={(item, index) => index.toString()}
             renderItem={renderImageItem}
             onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+            viewabilityConfig={viewabilityConfig}
           />
           
           {/* Image Pagination */}
@@ -129,7 +200,7 @@ export default function HotelDetailScreen({ navigation, route }) {
           </TouchableOpacity>
 
           {/* Share Button */}
-          <TouchableOpacity style={styles.shareButton}>
+          <TouchableOpacity style={styles.shareButton} onPress={handleShare}>
             <Ionicons name="share-outline" size={24} color="#fff" />
           </TouchableOpacity>
         </View>
@@ -153,7 +224,7 @@ export default function HotelDetailScreen({ navigation, route }) {
           </View>
 
           {/* Price */}
-          <View style={styles.priceRow}>
+          <View style={styles.infoPriceRow}>
             <Text style={styles.priceLabel}>Starting from</Text>
             <Text style={styles.priceText}>{hotel.price}</Text>
             <Text style={styles.priceNight}>/night</Text>
@@ -230,20 +301,121 @@ export default function HotelDetailScreen({ navigation, route }) {
               </View>
             </View>
 
+            {/* Check-in / Check-out Date Selector */}
+            <View style={styles.selectorSection}>
+              <Text style={styles.selectorTitle}>Select Dates</Text>
+              <View style={styles.dateSelectionRow}>
+                <TouchableOpacity
+                  style={[styles.dateBox, showDatePicker === 'checkin' && styles.dateBoxActive]}
+                  onPress={() => setShowDatePicker(showDatePicker === 'checkin' ? null : 'checkin')}
+                >
+                  <Text style={styles.dateBoxLabel}>CHECK-IN</Text>
+                  <Text style={styles.dateBoxValue}>{formatDateShort(checkInDate)}</Text>
+                  <Ionicons name="calendar-outline" size={18} color="#00a680" />
+                </TouchableOpacity>
+                <View style={styles.dateArrowBox}>
+                  <Ionicons name="arrow-forward" size={18} color="#00a680" />
+                  <Text style={styles.nightsLabel}>{nights}N</Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.dateBox, showDatePicker === 'checkout' && styles.dateBoxActive]}
+                  onPress={() => setShowDatePicker(showDatePicker === 'checkout' ? null : 'checkout')}
+                >
+                  <Text style={styles.dateBoxLabel}>CHECK-OUT</Text>
+                  <Text style={styles.dateBoxValue}>{formatDateShort(checkOutDate)}</Text>
+                  <Ionicons name="calendar-outline" size={18} color="#00a680" />
+                </TouchableOpacity>
+              </View>
+
+              {/* Inline Date Picker */}
+              {showDatePicker && (
+                <View style={styles.datePickerContainer}>
+                  <Text style={styles.datePickerTitle}>
+                    Select {showDatePicker === 'checkin' ? 'Check-in' : 'Check-out'} Date
+                  </Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dateChipScroll}>
+                    {availableDates.map((date, idx) => {
+                      const isSelected = showDatePicker === 'checkin'
+                        ? date.toDateString() === checkInDate.toDateString()
+                        : date.toDateString() === checkOutDate.toDateString();
+                      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                      const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+                      
+                      // Disable dates before check-in for check-out picker
+                      const isDisabled = showDatePicker === 'checkout' && date <= checkInDate;
+
+                      return (
+                        <TouchableOpacity
+                          key={idx}
+                          style={[
+                            styles.dateChip,
+                            isSelected && styles.dateChipSelected,
+                            isDisabled && styles.dateChipDisabled,
+                          ]}
+                          disabled={isDisabled}
+                          onPress={() => {
+                            if (showDatePicker === 'checkin') {
+                              setCheckInDate(date);
+                              // Auto-adjust check-out and nights
+                              if (date >= checkOutDate) {
+                                const newCheckOut = new Date(date);
+                                newCheckOut.setDate(date.getDate() + nights);
+                                setCheckOutDate(newCheckOut);
+                              } else {
+                                const diffTime = checkOutDate - date;
+                                setNights(Math.max(1, Math.round(diffTime / (1000 * 60 * 60 * 24))));
+                              }
+                            } else {
+                              setCheckOutDate(date);
+                              const diffTime = date - checkInDate;
+                              setNights(Math.max(1, Math.round(diffTime / (1000 * 60 * 60 * 24))));
+                            }
+                            setShowDatePicker(null);
+                          }}
+                        >
+                          <Text style={[styles.dateChipDay, isSelected && styles.dateChipTextSelected]}>
+                            {dayNames[date.getDay()]}
+                          </Text>
+                          <Text style={[styles.dateChipNum, isSelected && styles.dateChipTextSelected]}>
+                            {date.getDate()}
+                          </Text>
+                          <Text style={[styles.dateChipMonth, isSelected && styles.dateChipTextSelected]}>
+                            {months[date.getMonth()]}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              )}
+            </View>
+
             {/* Nights Selector */}
             <View style={styles.selectorSection}>
               <Text style={styles.selectorTitle}>Number of Nights</Text>
               <View style={styles.counterRow}>
                 <TouchableOpacity 
                   style={styles.counterButton}
-                  onPress={() => setNights(Math.max(1, nights - 1))}
+                  onPress={() => {
+                    const n = Math.max(1, nights - 1);
+                    setNights(n);
+                    const co = new Date(checkInDate);
+                    co.setDate(checkInDate.getDate() + n);
+                    setCheckOutDate(co);
+                  }}
                 >
                   <Ionicons name="remove" size={20} color="#00a680" />
                 </TouchableOpacity>
                 <Text style={styles.counterValue}>{nights}</Text>
                 <TouchableOpacity 
                   style={styles.counterButton}
-                  onPress={() => setNights(nights + 1)}
+                  onPress={() => {
+                    const n = nights + 1;
+                    setNights(n);
+                    const co = new Date(checkInDate);
+                    co.setDate(checkInDate.getDate() + n);
+                    setCheckOutDate(co);
+                  }}
                 >
                   <Ionicons name="add" size={20} color="#00a680" />
                 </TouchableOpacity>
@@ -362,6 +534,26 @@ function getAmenityIcon(amenity) {
     'Room Service': 'bed',
     'Bar': 'wine',
     'Parking': 'car',
+    'Boat Transfer': 'boat',
+    'Business Center': 'briefcase',
+    'Banquet Hall': 'people',
+    'Kids Club': 'happy',
+    'Golf': 'golf',
+    'Private Beach': 'umbrella',
+    'Lake View': 'water',
+    'Ayurveda Spa': 'leaf',
+    'Houseboat': 'boat',
+    'Mountain View': 'mountain',
+    'Trekking': 'walk',
+    'Yoga': 'body',
+    'Nature Trails': 'trail-sign',
+    'Library': 'book',
+    'Cycling': 'bicycle',
+    'Plantation Walk': 'leaf',
+    'Private Pool': 'water',
+    'Rooftop Lounge': 'wine',
+    'Multiple Restaurants': 'restaurant',
+    'Fine Dining': 'restaurant',
   };
   return icons[amenity] || 'checkmark-circle';
 }
@@ -398,7 +590,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 50,
+    top: Platform.OS === 'ios' ? 50 : 40,
     left: 20,
     width: 40,
     height: 40,
@@ -409,7 +601,7 @@ const styles = StyleSheet.create({
   },
   favoriteButton: {
     position: 'absolute',
-    top: 50,
+    top: Platform.OS === 'ios' ? 50 : 40,
     right: 70,
     width: 40,
     height: 40,
@@ -420,7 +612,7 @@ const styles = StyleSheet.create({
   },
   shareButton: {
     position: 'absolute',
-    top: 50,
+    top: Platform.OS === 'ios' ? 50 : 40,
     right: 20,
     width: 40,
     height: 40,
@@ -472,7 +664,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginLeft: 8,
   },
-  priceRow: {
+  infoPriceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     marginBottom: 20,
@@ -743,6 +935,12 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     marginBottom: 16,
   },
+  priceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   priceRowLabel: {
     fontSize: 14,
     color: '#666',
@@ -787,5 +985,96 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  dateSelectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dateBox: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#e0e0e0',
+    backgroundColor: '#f8f9fa',
+  },
+  dateBoxActive: {
+    borderColor: '#00a680',
+    backgroundColor: '#f0faf8',
+  },
+  dateBoxLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#999',
+    letterSpacing: 1,
+  },
+  dateBoxValue: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginVertical: 4,
+  },
+  dateArrowBox: {
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  nightsLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#00a680',
+    marginTop: 2,
+  },
+  datePickerContainer: {
+    marginTop: 16,
+    backgroundColor: '#f8f9fa',
+    borderRadius: 12,
+    padding: 12,
+  },
+  datePickerTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 10,
+  },
+  dateChipScroll: {
+    flexDirection: 'row',
+  },
+  dateChip: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    minWidth: 60,
+  },
+  dateChipSelected: {
+    backgroundColor: '#00a680',
+    borderColor: '#00a680',
+  },
+  dateChipDisabled: {
+    opacity: 0.35,
+  },
+  dateChipDay: {
+    fontSize: 11,
+    color: '#999',
+    fontWeight: '500',
+  },
+  dateChipNum: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginVertical: 2,
+  },
+  dateChipMonth: {
+    fontSize: 11,
+    color: '#666',
+  },
+  dateChipTextSelected: {
+    color: '#fff',
   },
 });
