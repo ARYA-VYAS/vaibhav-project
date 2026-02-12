@@ -161,7 +161,7 @@ export default function LoginScreen({ navigation, route }) {
           {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
           {/* Forgot Password */}
-          <TouchableOpacity style={styles.forgotPassword}>
+          <TouchableOpacity style={styles.forgotPassword} onPress={() => Alert.alert('Reset Password', 'Enter your email address and we\'ll send you a password reset link.', [{ text: 'OK' }])}>
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </TouchableOpacity>
 
@@ -195,7 +195,7 @@ export default function LoginScreen({ navigation, route }) {
               <Text style={styles.socialButtonText}>Google</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.socialButton}>
+            <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Apple Sign In', 'Apple Sign In is currently available on iOS devices only.', [{ text: 'OK' }])}>
               <Ionicons name="logo-apple" size={20} color="#333" />
               <Text style={styles.socialButtonText}>Apple</Text>
             </TouchableOpacity>

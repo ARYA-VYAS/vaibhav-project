@@ -5,22 +5,25 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SignInScreen({ navigation }) {
   const handleGoogleSignIn = () => {
-    // Handle Google sign in
-    alert('Google Sign In');
+    Alert.alert('Google Sign In', 'Redirecting to Google authentication...', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Continue', onPress: () => navigation.navigate('Login') },
+    ]);
   };
 
   const handleEmailSignIn = () => {
-    // Handle email sign in
-    navigation.navigate('Home');
+    navigation.navigate('Login');
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/* Close button */}
       <TouchableOpacity 
         style={styles.closeButton}
@@ -31,7 +34,7 @@ export default function SignInScreen({ navigation }) {
 
       {/* Main content */}
       <View style={styles.content}>
-        <Text style={styles.title}>Sign in to unlock the{'\n'}best of Tripadvisor.</Text>
+        <Text style={styles.title}>Sign in to unlock the{'\n'}best of Travel Agency.</Text>
         
         {/* Google Sign In */}
         <TouchableOpacity style={styles.googleButton} onPress={handleGoogleSignIn}>
@@ -58,7 +61,7 @@ export default function SignInScreen({ navigation }) {
           <Text style={styles.termsLink}>Privacy Policy</Text>
         </Text>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -69,7 +72,7 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     position: 'absolute',
-    top: 50,
+    top: 10,
     right: 20,
     zIndex: 10,
     padding: 8,
