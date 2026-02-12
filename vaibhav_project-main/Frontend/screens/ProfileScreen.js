@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,21 +14,27 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Auth from '../stores/AuthStore';
 
 export default function ProfileScreen({ navigation }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(Auth.getUser());
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
 
-  const handleLogin = (userData) => {
-    setUser(userData);
-    setIsLoggedIn(true);
-  };
+  // Subscribe to AuthStore so any login/logout from any screen refreshes here
+  useEffect(() => {
+    const unsubscribe = Auth.subscribe((u) => setUser(u ? { ...u } : null));
+    // Also re-check whenever screen is focused (in case session expired while away)
+    const focusUnsub = navigation.addListener('focus', () => {
+      setUser(Auth.getUser());
+    });
+    return () => { unsubscribe(); focusUnsub(); };
+  }, [navigation]);
+
+  const isLoggedIn = !!user;
 
   const handleLogout = () => {
-    setUser(null);
-    setIsLoggedIn(false);
+    Auth.logout();
   };
 
   const menuItems = [
@@ -57,7 +63,7 @@ export default function ProfileScreen({ navigation }) {
             
             <TouchableOpacity 
               style={styles.signInBtn}
-              onPress={() => navigation.navigate('Login', { onLogin: handleLogin })}
+              onPress={() => navigation.navigate('Login')}
             >
               <Ionicons name="log-in-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
               <Text style={styles.signInBtnText}>Sign In</Text>
@@ -65,7 +71,7 @@ export default function ProfileScreen({ navigation }) {
             
             <TouchableOpacity 
               style={styles.createAccountBtn}
-              onPress={() => navigation.navigate('SignUp', { onLogin: handleLogin })}
+              onPress={() => navigation.navigate('SignUp')}
             >
               <Text style={styles.createAccountText}>Create an Account</Text>
             </TouchableOpacity>

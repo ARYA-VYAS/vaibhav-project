@@ -14,11 +14,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getUser, updateUser } from '../stores/AuthStore';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function EditProfileScreen({ navigation, route }) {
-  const user = route?.params?.user;
+  const user = getUser() || route?.params?.user;
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -51,15 +52,16 @@ export default function EditProfileScreen({ navigation, route }) {
     }
 
     setIsSaving(true);
-    // Simulate API call
+    // Persist to in-memory AuthStore
     setTimeout(() => {
+      updateUser({ name: name.trim(), email: email.trim(), phone });
       setIsSaving(false);
       Alert.alert(
         'Profile Updated ✅',
         'Your profile has been saved successfully!',
         [{ text: 'OK', onPress: () => navigation.goBack() }]
       );
-    }, 1000);
+    }, 500);
   };
 
   const handleChangePhoto = () => {

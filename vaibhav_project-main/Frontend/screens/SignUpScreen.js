@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { signUp } from '../stores/AuthStore';
 
 export default function SignUpScreen({ navigation, route }) {
   const [name, setName] = useState('');
@@ -65,20 +66,17 @@ export default function SignUpScreen({ navigation, route }) {
     setIsLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Small delay for UX
+      await new Promise(resolve => setTimeout(resolve, 500));
       
-      // For demo, accept any valid data
-      if (route.params?.onLogin) {
-        route.params.onLogin({
-          name: name,
-          email: email,
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
-        });
+      const result = signUp(name, email, password);
+      if (result.success) {
+        Alert.alert('Success', 'Account created successfully!', [
+          { text: 'OK', onPress: () => navigation.goBack() }
+        ]);
+      } else {
+        Alert.alert('Error', 'Something went wrong.');
       }
-      Alert.alert('Success', 'Account created successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
-      ]);
     } catch (error) {
       Alert.alert('Error', 'Something went wrong. Please try again.');
     } finally {

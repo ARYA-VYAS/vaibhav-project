@@ -9,12 +9,16 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { socialLogin } from '../stores/AuthStore';
 
 export default function SignInScreen({ navigation }) {
   const handleGoogleSignIn = () => {
     Alert.alert('Google Sign In', 'Redirecting to Google authentication...', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Continue', onPress: () => navigation.navigate('Login') },
+      { text: 'Continue', onPress: () => {
+        socialLogin('Google');
+        navigation.goBack();
+      }},
     ]);
   };
 
