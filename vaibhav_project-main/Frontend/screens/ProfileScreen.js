@@ -9,6 +9,8 @@ import {
   Switch,
   Platform,
   StatusBar,
+  Alert,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,12 +32,12 @@ export default function ProfileScreen({ navigation }) {
   };
 
   const menuItems = [
-    { id: '1', icon: 'person-outline', title: 'Edit Profile', screen: 'EditProfile' },
-    { id: '2', icon: 'bookmark-outline', title: 'Saved Places', screen: 'SavedPlaces' },
-    { id: '3', icon: 'card-outline', title: 'Payment Methods', screen: 'Payments' },
-    { id: '4', icon: 'help-circle-outline', title: 'Help & Support', screen: 'Help' },
-    { id: '5', icon: 'document-text-outline', title: 'Terms & Conditions', screen: 'Terms' },
-    { id: '6', icon: 'shield-outline', title: 'Privacy Policy', screen: 'Privacy' },
+    { id: '1', icon: 'person-outline', title: 'Edit Profile', action: () => navigation.navigate('EditProfile', { user }) },
+    { id: '2', icon: 'bookmark-outline', title: 'Saved Places', action: () => navigation.navigate('SavedPlaces') },
+    { id: '3', icon: 'card-outline', title: 'Payment Methods', action: () => navigation.navigate('PaymentMethods') },
+    { id: '4', icon: 'help-circle-outline', title: 'Help & Support', action: () => navigation.navigate('HelpSupport') },
+    { id: '5', icon: 'document-text-outline', title: 'Terms & Conditions', action: () => navigation.navigate('TermsConditions') },
+    { id: '6', icon: 'shield-outline', title: 'Privacy Policy', action: () => navigation.navigate('PrivacyPolicy') },
   ];
 
   // Guest view (not logged in)
@@ -50,8 +52,8 @@ export default function ProfileScreen({ navigation }) {
               style={styles.guestLogo}
               resizeMode="contain"
             />
-            <Text style={styles.guestTitle}>Welcome to Travel Agency</Text>
-            <Text style={styles.guestSubtitle}>Sign in to access your trips, reviews, and personalized recommendations</Text>
+            <Text style={styles.guestTitle}>Welcome to Travel Agency India</Text>
+            <Text style={styles.guestSubtitle}>Sign in to access your trips, reviews, and personalized recommendations across India</Text>
             
             <TouchableOpacity 
               style={styles.signInBtn}
@@ -118,7 +120,7 @@ export default function ProfileScreen({ navigation }) {
             <TouchableOpacity 
               key={item.id} 
               style={styles.menuItem}
-              onPress={() => {}}
+              onPress={item.action}
             >
               <Ionicons name={item.icon} size={22} color="#333" />
               <Text style={styles.menuItemText}>{item.title}</Text>
