@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,33 +9,41 @@ import {
   Switch,
   Platform,
   StatusBar,
+  Alert,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Auth from '../stores/AuthStore';
 
 export default function ProfileScreen({ navigation }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(Auth.getUser());
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
 
-  const handleLogin = (userData) => {
-    setUser(userData);
-    setIsLoggedIn(true);
-  };
+  // Subscribe to AuthStore so any login/logout from any screen refreshes here
+  useEffect(() => {
+    const unsubscribe = Auth.subscribe((u) => setUser(u ? { ...u } : null));
+    // Also re-check whenever screen is focused (in case session expired while away)
+    const focusUnsub = navigation.addListener('focus', () => {
+      setUser(Auth.getUser());
+    });
+    return () => { unsubscribe(); focusUnsub(); };
+  }, [navigation]);
+
+  const isLoggedIn = !!user;
 
   const handleLogout = () => {
-    setUser(null);
-    setIsLoggedIn(false);
+    Auth.logout();
   };
 
   const menuItems = [
-    { id: '1', icon: 'person-outline', title: 'Edit Profile', screen: 'EditProfile' },
-    { id: '2', icon: 'bookmark-outline', title: 'Saved Places', screen: 'SavedPlaces' },
-    { id: '3', icon: 'card-outline', title: 'Payment Methods', screen: 'Payments' },
-    { id: '4', icon: 'help-circle-outline', title: 'Help & Support', screen: 'Help' },
-    { id: '5', icon: 'document-text-outline', title: 'Terms & Conditions', screen: 'Terms' },
-    { id: '6', icon: 'shield-outline', title: 'Privacy Policy', screen: 'Privacy' },
+    { id: '1', icon: 'person-outline', title: 'Edit Profile', action: () => navigation.navigate('EditProfile', { user }) },
+    { id: '2', icon: 'bookmark-outline', title: 'Saved Places', action: () => navigation.navigate('SavedPlaces') },
+    { id: '3', icon: 'card-outline', title: 'Payment Methods', action: () => navigation.navigate('PaymentMethods') },
+    { id: '4', icon: 'help-circle-outline', title: 'Help & Support', action: () => navigation.navigate('HelpSupport') },
+    { id: '5', icon: 'document-text-outline', title: 'Terms & Conditions', action: () => navigation.navigate('TermsConditions') },
+    { id: '6', icon: 'shield-outline', title: 'Privacy Policy', action: () => navigation.navigate('PrivacyPolicy') },
   ];
 
   // Guest view (not logged in)
@@ -50,12 +58,12 @@ export default function ProfileScreen({ navigation }) {
               style={styles.guestLogo}
               resizeMode="contain"
             />
-            <Text style={styles.guestTitle}>Welcome to Travel Agency</Text>
-            <Text style={styles.guestSubtitle}>Sign in to access your trips, reviews, and personalized recommendations</Text>
+            <Text style={styles.guestTitle}>Welcome to Travel Agency India</Text>
+            <Text style={styles.guestSubtitle}>Sign in to access your trips, reviews, and personalized recommendations across India</Text>
             
             <TouchableOpacity 
               style={styles.signInBtn}
-              onPress={() => navigation.navigate('Login', { onLogin: handleLogin })}
+              onPress={() => navigation.navigate('Login')}
             >
               <Ionicons name="log-in-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
               <Text style={styles.signInBtnText}>Sign In</Text>
@@ -63,7 +71,7 @@ export default function ProfileScreen({ navigation }) {
             
             <TouchableOpacity 
               style={styles.createAccountBtn}
-              onPress={() => navigation.navigate('SignUp', { onLogin: handleLogin })}
+              onPress={() => navigation.navigate('SignUp')}
             >
               <Text style={styles.createAccountText}>Create an Account</Text>
             </TouchableOpacity>
@@ -118,7 +126,7 @@ export default function ProfileScreen({ navigation }) {
             <TouchableOpacity 
               key={item.id} 
               style={styles.menuItem}
-              onPress={() => {}}
+              onPress={item.action}
             >
               <Ionicons name={item.icon} size={22} color="#333" />
               <Text style={styles.menuItemText}>{item.title}</Text>

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { login, socialLogin } from '../stores/AuthStore';
 
 export default function LoginScreen({ navigation, route }) {
   const [email, setEmail] = useState('');
@@ -47,22 +48,14 @@ export default function LoginScreen({ navigation, route }) {
     setIsLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Small delay for UX
+      await new Promise(resolve => setTimeout(resolve, 500));
       
-      // For demo, accept any valid email/password
-      if (email && password.length >= 6) {
-        // Navigate back and pass user data
-        if (route.params?.onLogin) {
-          route.params.onLogin({
-            name: email.split('@')[0],
-            email: email,
-            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
-          });
-        }
+      const result = login(email, password);
+      if (result.success) {
         navigation.goBack();
       } else {
-        Alert.alert('Error', 'Invalid credentials');
+        Alert.alert('Error', result.error || 'Invalid credentials');
       }
     } catch (error) {
       Alert.alert('Error', 'Something went wrong. Please try again.');
@@ -74,14 +67,8 @@ export default function LoginScreen({ navigation, route }) {
   const handleGoogleLogin = async () => {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      if (route.params?.onLogin) {
-        route.params.onLogin({
-          name: 'Google User',
-          email: 'user@gmail.com',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
-        });
-      }
+      await new Promise(resolve => setTimeout(resolve, 500));
+      socialLogin('Google');
       navigation.goBack();
     } catch (error) {
       Alert.alert('Error', 'Google sign in failed');
@@ -161,7 +148,7 @@ export default function LoginScreen({ navigation, route }) {
           {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
           {/* Forgot Password */}
-          <TouchableOpacity style={styles.forgotPassword}>
+          <TouchableOpacity style={styles.forgotPassword} onPress={() => Alert.alert('Reset Password', 'Enter your email address and we\'ll send you a password reset link.', [{ text: 'OK' }])}>
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </TouchableOpacity>
 
@@ -195,7 +182,7 @@ export default function LoginScreen({ navigation, route }) {
               <Text style={styles.socialButtonText}>Google</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.socialButton}>
+            <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Apple Sign In', 'Apple Sign In is currently available on iOS devices only.', [{ text: 'OK' }])}>
               <Ionicons name="logo-apple" size={20} color="#333" />
               <Text style={styles.socialButtonText}>Apple</Text>
             </TouchableOpacity>

@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Screens
@@ -17,21 +17,18 @@ import GetQuoteScreen from '../screens/GetQuoteScreen';
 import LoginScreen from '../screens/LoginScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import HotelDetailScreen from '../screens/HotelDetailScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import SavedPlacesScreen from '../screens/SavedPlacesScreen';
+import PaymentMethodsScreen from '../screens/PaymentMethodsScreen';
+import HelpSupportScreen from '../screens/HelpSupportScreen';
+import TermsConditionsScreen from '../screens/TermsConditionsScreen';
+import PrivacyPolicyScreen from '../screens/PrivacyPolicyScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
+import AITripPlannerScreen from '../screens/AITripPlannerScreen';
+import BookingConfirmationScreen from '../screens/BookingConfirmationScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
-
-// Custom Tab Bar Button for center action
-const CustomTabBarButton = ({ children, onPress }) => (
-  <TouchableOpacity
-    style={styles.customButton}
-    onPress={onPress}
-  >
-    <View style={styles.customButtonInner}>
-      {children}
-    </View>
-  </TouchableOpacity>
-);
 
 // Bottom Tab Navigator
 function MainTabs() {
@@ -156,28 +153,72 @@ export default function AppNavigator() {
             presentation: 'card',
           }}
         />
+        <Stack.Screen 
+          name="EditProfile" 
+          component={EditProfileScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="SavedPlaces" 
+          component={SavedPlacesScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="PaymentMethods" 
+          component={PaymentMethodsScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="HelpSupport" 
+          component={HelpSupportScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="TermsConditions" 
+          component={TermsConditionsScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="PrivacyPolicy" 
+          component={PrivacyPolicyScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="Notifications" 
+          component={NotificationsScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="AITripPlanner" 
+          component={AITripPlannerScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen 
+          name="BookingConfirmation" 
+          component={BookingConfirmationScreen}
+          options={{
+            presentation: 'card',
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  customButton: {
-    top: -20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  customButtonInner: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#00a680',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#00a680',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-});
+
